@@ -1,6 +1,20 @@
 {
   "app": {
-    "signingConfigs": [],
+    "signingConfigs": [
+      {
+        "name": "default",
+        "type": "HarmonyOS",
+        "material": {
+          "certpath": "/Users/rainvice/.ohos/config/default_ImagePreview_yZ1GZLZNvJcUo-XcirXk_0b5lguaK62fcAlLkAtXJjU=.cer",
+          "keyAlias": "debugKey",
+          "keyPassword": "0000001B4417335BF4B1714DA11402F2DE070052BAB525C320AAADB573488BD942260DA0667177E7156F88",
+          "profile": "/Users/rainvice/.ohos/config/default_ImagePreview_yZ1GZLZNvJcUo-XcirXk_0b5lguaK62fcAlLkAtXJjU=.p7b",
+          "signAlg": "SHA256withECDSA",
+          "storeFile": "/Users/rainvice/.ohos/config/default_ImagePreview_yZ1GZLZNvJcUo-XcirXk_0b5lguaK62fcAlLkAtXJjU=.p12",
+          "storePassword": "0000001BE62F5253B36A6DAE00947638BA3E47E5204E39F84A92D8C3FB87BE92CC12672A00A39C592CF4F7"
+        }
+      }
+    ],
     "products": [
       {
         "name": "default",
