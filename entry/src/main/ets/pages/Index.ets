@@ -3,8 +3,9 @@ import { ImagePreview, ImagePreviewConfig, ImagePreviewSwiper } from '@rv/image-
 @Entry
 @Component
 struct Index {
-  @State message: string = 'Hello World';
+  // 配置属性
   private config = new ImagePreviewConfig()
+    .setIndicatorCount(5)
     .setMaxScale(3)
     .setMinScale(0.5)
     .setDoubleClickDefaultScale(3)
@@ -29,7 +30,10 @@ struct Index {
           this.config.nextPage()
         })
       }
-      Stack(){
+
+      Stack() {
+        // 传入自定义 Builder，因尾随闭包形式与该页面共享上下文，
+        // 导致内部无法使用 @Provider，所以暂不支持尾随闭包形式，
         ImagePreviewSwiper({
           imagesBuilder: this.imagesBuilder,
           config: this.config
@@ -41,20 +45,39 @@ struct Index {
     .width('100%')
   }
 
+  /**
+   * 自定义 Builder 无需使用容器包裹内部组件，类似 Swiper 的写法，
+   * 可使用 Repeat 和 Foreach，因使用的是 V2 状态管理，不支持 LazyForeach
+   */
   @Builder
   imagesBuilder() {
+    // 使用 ImagePreview 组件包裹需要预览的图片（不只是图片，所有组件理论上都可行），组件比例需要自行调节
+    ImagePreview() {
+      Image("https://tc.alcy.cc/i/2024/04/21/6624167024283.webp").fitOriginalSize(true)
+    }
+
+    // 可单独使用 ImagePreview 预览一张图片，ImagePreviewConfig 中有关滚动的配置失效，
+    // 若 ImagePreview 作为 ImagePreviewSwiper 子组件，配置的 config 完全失效
     ImagePreview({
       config: new ImagePreviewConfig()
         .setOnClick(() => {
-          this.getUIContext().getPromptAction().showToast({ message: "子aaaa组件点击了图片" })
+          // 由于该组件作为 ImagePreviewSwiper 的子组件，config 失效，点击事件不会触发
+          this.getUIContext().getPromptAction().showToast({ message: "点击了单独图片" })
         })
     }) {
       Image("https://tc.alcy.cc/i/2024/04/21/6624167024283.webp").fitOriginalSize(true)
     }
 
-    ImagePreview({ config: new ImagePreviewConfig() }) {
-      Image($r("app.media.foreground")).width('100%')
+    ImagePreview() {
+      Image("https://tc.alcy.cc/i/2024/04/21/6624167024283.webp").fitOriginalSize(true)
+    }
+
+    ImagePreview() {
+      Image("https://tc.alcy.cc/i/2024/04/21/6624167024283.webp").fitOriginalSize(true)
+    }
+
+    ImagePreview() {
+      Image("https://tc.alcy.cc/i/2024/04/21/6624167024283.webp").fitOriginalSize(true)
     }
   }
-
 }
