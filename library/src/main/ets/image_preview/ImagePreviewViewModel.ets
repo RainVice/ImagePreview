@@ -1,4 +1,5 @@
-import { ImagePreviewOption } from '../common/ExportModel';
+import { ImagePreviewConfig } from '../common/ExportModel';
+import { ImagePreviewSwiperConfig } from '../image_preview_swiper/ImagePreviewSwiperConfig';
 import { ImagePreviewState } from './ImagePreviewState';
 
 /**
@@ -6,13 +7,15 @@ import { ImagePreviewState } from './ImagePreviewState';
  */
 export class ImagePreviewViewModel {
   private readonly state: ImagePreviewState
-  private readonly option: ImagePreviewOption
+  private readonly config: ImagePreviewConfig
+  private readonly swiperConfig: ImagePreviewSwiperConfig
   private readonly uiContext: UIContext
 
-  constructor(state: ImagePreviewState, option: ImagePreviewOption, context: UIContext) {
-    this.state = state;
-    this.option = option;
+  constructor(context: UIContext, state: ImagePreviewState, swiperConfig: ImagePreviewSwiperConfig) {
     this.uiContext = context;
+    this.state = state;
+    this.config = swiperConfig.config;
+    this.swiperConfig = swiperConfig;
   }
 
   public onDoubleClick = (event: GestureEvent) => {
@@ -21,12 +24,12 @@ export class ImagePreviewViewModel {
     const finger = event.fingerList[0];
     this.state.centerX = 1 - this.evaluateCenterX(finger.localX);
     this.state.centerY = 1 - this.evaluateCenterY(finger.localY);
-    if (state.scale != this.option.minScale) {
+    if (state.scale != 1) {
       this.reset(true)
     }
     else {
       this.onScale(state.scale, state.offsetX, state.offsetY, true)
-      state.scaleAnim = this.option.doubleClickDefaultScale;
+      state.scaleAnim = this.config.doubleClickDefaultScale;
     }
   }
   public onPinchStart = (event: GestureEvent) => {
@@ -35,6 +38,9 @@ export class ImagePreviewViewModel {
     this.state.centerY = 1 - this.evaluateCenterY(event.pinchCenterY);
   }
   public onPinchUpdate = (event: GestureEvent) => {
+    if (this.swiperConfig.isInScroll) {
+      return
+    }
     this.onScale(event.scale, event.offsetX, event.offsetY);
   }
   public onPinchEnd = (event: GestureEvent) => {
@@ -44,12 +50,23 @@ export class ImagePreviewViewModel {
     this.onGestureStart()
   }
   public onPanUpdate = (event: GestureEvent) => {
+    const state = this.state;
+    if ((state.isOnLeftBoundary && event.offsetX > 0) || (state.isOnRightBoundary && event.offsetX < 0)
+      || this.swiperConfig.isInScroll) {
+      this.swiperConfig.listScroller?.scrollBy(state.scrollOffset - event.offsetX, 0)
+      state.scrollOffset = event.offsetX
+      return
+    }
     this.onScale(event.scale, event.offsetX, event.offsetY);
   }
   public onPanEnd = (event: GestureEvent) => {
     const state = this.state;
-    state.offsetXAnim = this.getLegalOffsetX(state.offsetX + this.uiContext.px2vp(event.velocityX));
-    state.offsetYAnim = this.getLegalOffsetY(state.offsetY + this.uiContext.px2vp(event.velocityY));
+    if ((state.isOnLeftBoundary && event.offsetX > 0) || (state.isOnRightBoundary && event.offsetX < 0)) {
+      this.swiperConfig.listScroller?.fling(event.velocityX)
+      return
+    }
+    state.offsetXAnim = this.getLegalOffsetX(state.offsetX + event.velocityX / state.scale);
+    state.offsetYAnim = this.getLegalOffsetY(state.offsetY + event.velocityY / state.scale);
   }
 
   /**
@@ -60,7 +77,7 @@ export class ImagePreviewViewModel {
    */
   private onScale(scale: number, offX: number, offY: number, needAnim = false) {
     const state = this.state;
-    const option = this.option;
+    const option = this.config;
     const maxScale = option.maxScale;
     const minScale = option.minScale;
     const tmpScale = Math.min(Math.max(state.lastScale * scale, minScale), maxScale);
@@ -86,7 +103,7 @@ export class ImagePreviewViewModel {
   }
 
   /**
-   * 手势结束事件
+   * 手势开始事件
    */
   private onGestureStart() {
     const state = this.state;
@@ -94,6 +111,7 @@ export class ImagePreviewViewModel {
     state.lastScale = state.scale;
     state.lastOffsetX = state.offsetX;
     state.lastOffsetY = state.offsetY;
+    state.scrollOffset = 0
   }
 
   /**
@@ -137,7 +155,7 @@ export class ImagePreviewViewModel {
    */
   private optimizeScale(needAnim: boolean = false): void {
     const state = this.state;
-    const option = this.option;
+    const option = this.config;
     const tmp = Math.min(Math.max(state.scale, option.minScale), option.maxScale);
     if (needAnim) {
       state.scaleAnim = tmp;
@@ -147,11 +165,10 @@ export class ImagePreviewViewModel {
     }
   }
 
-
   /**
    * 重置
    */
-  private reset(needAnim: boolean = false): void {
+  public reset(needAnim: boolean = false): void {
     const state = this.state;
     if (needAnim) {
       state.scaleAnim = 1;
@@ -181,7 +198,6 @@ export class ImagePreviewViewModel {
     state.lastOffsetX = 0;
     state.lastOffsetY = 0;
   }
-
 }
 
 

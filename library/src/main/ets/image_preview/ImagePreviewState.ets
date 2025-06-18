@@ -1,5 +1,4 @@
 import { ImageAnimUtil } from '../common/CommonUtil'
-import { ImagePreviewOption } from '../common/ExportModel'
 
 /**
  * 日期：2025/6/7
@@ -19,6 +18,7 @@ export class ImagePreviewState {
   public lastScale: number = 1 // 上一次缩放比例
   public lastOffsetX: number = 0 // 上一次偏移X
   public lastOffsetY: number = 0 // 上一次偏移Y
+  public scrollOffset: number = 0 // 滚动偏移
 
   constructor(uiContext: UIContext) {
     this.animUtil = new ImageAnimUtil(uiContext)
@@ -55,6 +55,20 @@ export class ImagePreviewState {
     })
   }
 
+
+  /**
+   * 在左边界
+   */
+  public get isOnLeftBoundary(): boolean {
+    return this.offsetX >= this.maxOffsetX
+  }
+
+  /**
+   * 在右边界
+   */
+  public get isOnRightBoundary(): boolean {
+    return this.offsetX <= this.minOffsetX
+  }
 
   // 左边界，最大 X 位移值
   @Computed

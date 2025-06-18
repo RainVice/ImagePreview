@@ -7,6 +7,11 @@ export const FULL_PERCENT = "100%"
 
 export const ANIMATE_TIME = 300
 
+export const IMAGE_PREVIEW_SWIPER_CONTROLLER = "imagePreviewSwiperConfig"
+
+type ImageAction = Callback<number>
+type AnimType = 'scale' | 'offsetX' | 'offsetY'
+
 export class ImageAnimUtil {
   private readonly uiContext: UIContext
   private readonly animMap: Map<AnimType, AnimatorResult> = new Map()
@@ -57,6 +62,3 @@ export class ImageAnimUtil {
     } as AnimatorOptions
   }
 }
-
-type ImageAction = Callback<number>
-type AnimType = 'scale' | 'offsetX' | 'offsetY'
