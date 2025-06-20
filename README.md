@@ -23,12 +23,27 @@ ohpm install @rv/image-preview
 
 ## 接口
 
+### ImagePreviewSwiper
+
 ImagePreviewSwiper({imagesBuilder: CustomBuilder, config: ImagePreviewConfig})
+
+作为 ImagePreview 的父组件，使 ImagePreview 支持翻页
 
 | 参数            | 说明     | 类型                 | 默认值 |
 |---------------|--------|--------------------|-----|
 | imagesBuilder | 构建图片组件 | CustomBuilder      | -   |
 | config        | 配置     | ImagePreviewConfig | -   |
+
+### ImagePreview
+
+ImagePreview({imageBuilder: CustomBuilder, config: ImagePreviewConfig})
+
+预览一张图片
+
+| 参数           | 说明     | 类型                 | 默认值 |
+|--------------|--------|--------------------|-----|
+| imageBuilder | 构建图片组件 | CustomBuilder      | -   |
+| config       | 配置     | ImagePreviewConfig | -   |
 
 ## ImagePreviewConfig 说明
 
