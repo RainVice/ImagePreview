@@ -10,12 +10,13 @@ struct Index {
     .setMinScale(0.5)
     .setDoubleClickDefaultScale(3)
     .setInitialIndex(1)
-    .setOnScrollIndex((start, end, center) => this.getUIContext()
-      .getPromptAction()
-      .showToast({ message: "当前图片索引：" + center })
-    )
-    .setOnClick(() => this.getUIContext().getPromptAction().showToast({ message: "父组件点击了图片" }))
-    .setOnLongPress(() => this.getUIContext().getPromptAction().showToast({ message: "长按事件" }))
+    .setOnScrollIndex((start, end, center) => {
+      this.getUIContext()
+        .getPromptAction()
+        .showToast({ message: "当前图片索引：" + center })
+    })
+    .setOnClick((index) => this.getUIContext().getPromptAction().showToast({ message: index + "父组件点击了图片" }))
+    .setOnLongPress((index) => this.getUIContext().getPromptAction().showToast({ message: index + "长按事件" }))
 
   build() {
     Column() {

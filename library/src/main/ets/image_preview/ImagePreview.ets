@@ -25,8 +25,8 @@ export struct ImagePreview {
     onPanStart: this.viewModel.onPanStart,
     onPanUpdate: this.viewModel.onPanUpdate,
     onPanEnd: this.viewModel.onPanEnd,
-    onLongPress: this.swiperConfig.config.onLongPress,
-    onSingleClick: this.swiperConfig.config.onClick
+    onLongPress: this.viewModel.onLongPress,
+    onSingleClick: this.viewModel.onClick
   })
 
   build() {

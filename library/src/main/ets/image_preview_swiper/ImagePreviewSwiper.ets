@@ -33,6 +33,9 @@ export struct ImagePreviewSwiper {
           this.swiperConfig.isInScroll = start !== end
           this.config.onScrollIndex?.(start, end, center)
           this.swiperConfig.indicatorController.changeIndex(center, true)
+          if (start === end) {
+            this.swiperConfig.currentIndex = center
+          }
         })
 
         if (this.config.showIndicator) {

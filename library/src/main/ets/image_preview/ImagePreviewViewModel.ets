@@ -68,6 +68,12 @@ export class ImagePreviewViewModel {
     state.offsetXAnim = this.getLegalOffsetX(state.offsetX + event.velocityX / state.scale);
     state.offsetYAnim = this.getLegalOffsetY(state.offsetY + event.velocityY / state.scale);
   }
+  public onLongPress = (event: GestureEvent) => {
+    this.config.onLongPress?.(this.swiperConfig.currentIndex, event)
+  }
+  public onClick = (event: GestureEvent) => {
+    this.config.onClick?.(this.swiperConfig.currentIndex, event)
+  }
 
   /**
    * 计算当前图片的X轴偏移量、Y轴偏移量以及当前图片的缩放比例值

@@ -24,11 +24,11 @@ export class ImagePreviewConfig {
   /**
    * 长按事件
    */
-  private _onLongPress?: Callback<GestureEvent>
+  private _onLongPress?: ((index: number, event: GestureEvent) => void) | undefined;
   /**
    * 单击事件
    */
-  private _onClick?: Callback<GestureEvent> | undefined;
+  private _onClick?: ((index: number, event: GestureEvent) => void) | undefined;
   /**
    * 指示器样式
    */
@@ -90,11 +90,11 @@ export class ImagePreviewConfig {
     return this._indicatorStyle;
   }
 
-  public get onClick(): Callback<GestureEvent> | undefined {
+  public get onClick(): ((index: number, event: GestureEvent) => void) | undefined {
     return this._onClick;
   }
 
-  public get onLongPress(): Callback<GestureEvent> | undefined {
+  public get onLongPress(): ((index: number, event: GestureEvent) => void) | undefined {
     return this._onLongPress;
   }
 
@@ -121,12 +121,12 @@ export class ImagePreviewConfig {
     return this;
   }
 
-  public setOnLongPress(value: Callback<GestureEvent>): ImagePreviewConfig {
+  public setOnLongPress(value: (index: number, event: GestureEvent) => void): ImagePreviewConfig {
     this._onLongPress = value;
     return this;
   }
 
-  public setOnClick(value: Callback<GestureEvent>): ImagePreviewConfig {
+  public setOnClick(value: (index: number, event: GestureEvent) => void): ImagePreviewConfig {
     this._onClick = value;
     return this;
   }
