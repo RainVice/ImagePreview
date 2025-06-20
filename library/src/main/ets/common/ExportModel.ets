@@ -4,6 +4,10 @@
 
 export class ImagePreviewConfig {
   /**
+   * 列表滚动器，私有
+   */
+  private _listScroller: ListScroller | undefined;
+  /**
    * 双击缩放比例
    */
   private _doubleClickDefaultScale: number = 2;
@@ -38,13 +42,33 @@ export class ImagePreviewConfig {
    */
   private _initialIndex: number = 0;
   /**
-   * 列表滚动器，私有
-   */
-  private _listScroller: ListScroller | undefined;
-  /**
    * 滚动监听
    */
   private _onScrollIndex?: (start: number, end: number, center: number) => void;
+  /**
+   * 背景颜色
+   */
+  private _backgroundColor?: Color | undefined = undefined;
+  /**
+   * 是否展示指示器
+   */
+  private _showIndicator: boolean = true;
+  /**
+   * List缓存数量
+   */
+  private _cachedCount?: number | undefined;
+
+  public get cachedCount(): number | undefined {
+    return this._cachedCount;
+  }
+
+  public get showIndicator(): boolean {
+    return this._showIndicator;
+  }
+
+  public get backgroundColor(): Color | undefined {
+    return this._backgroundColor;
+  }
 
   public get onScrollIndex(): ((start: number, end: number, center: number) => void) | undefined {
     return this._onScrollIndex;
@@ -127,18 +151,42 @@ export class ImagePreviewConfig {
     return this;
   }
 
+  public setBackgroundColor(value: Color): ImagePreviewConfig {
+    this._backgroundColor = value;
+    return this;
+  }
+
+  public setShowIndicator(value: boolean): ImagePreviewConfig {
+    this._showIndicator = value;
+    return this;
+  }
+
+  public setCachedCount(value: number): ImagePreviewConfig {
+    this._cachedCount = value;
+    return this;
+  }
+
   /**
    * 下一页
    */
-  public nextPage(): void {
-    this._listScroller?.scrollPage({ next: true, animation: true })
+  public nextPage(animation: boolean = true): void {
+    this._listScroller?.scrollPage({ next: true, animation: animation })
   }
 
   /**
    * 上一页
    */
-  public prevPage(): void {
-    this._listScroller?.scrollPage({ next: false, animation: true })
+  public prevPage(animation: boolean = true): void {
+    this._listScroller?.scrollPage({ next: false, animation: animation })
+  }
+
+  /**
+   * 滚动到指定页
+   * @param index 页码
+   * @param smooth 是否有动效
+   */
+  public scrollToIndex(index: number, smooth: boolean = true): void {
+    this._listScroller?.scrollToIndex(index, smooth,)
   }
 
 

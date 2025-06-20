@@ -19,6 +19,8 @@ export struct ImagePreviewSwiper {
         List({ scroller: this.swiperConfig.listScroller, initialIndex: this.config.initialIndex }) {
           this.imagesBuilder()
         }
+        .cachedCount(this.config.cachedCount)
+        .backgroundColor(this.config.backgroundColor)
         .friction(999)
         .scrollBar(BarState.Off)
         .edgeEffect(EdgeEffect.None)
@@ -33,11 +35,14 @@ export struct ImagePreviewSwiper {
           this.swiperConfig.indicatorController.changeIndex(center, true)
         })
 
-        IndicatorComponent(this.swiperConfig.indicatorController)
-          .margin(16)
-          .initialIndex(this.config?.initialIndex)
-          .style(this.config?.indicatorStyle)
-          .count(this.config?.indicatorCount)
+        if (this.config.showIndicator) {
+          IndicatorComponent(this.swiperConfig.indicatorController)
+            .enabled(false)
+            .margin(16)
+            .initialIndex(this.config?.initialIndex)
+            .style(this.config?.indicatorStyle)
+            .count(this.config?.indicatorCount)
+        }
       }
     }
   }

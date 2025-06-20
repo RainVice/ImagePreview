@@ -22,6 +22,7 @@ struct Index {
       Flex() {
         Button("上一页").onClick(() => this.config.prevPage())
         Button("下一页").onClick(() => this.config.nextPage())
+        Button("跳转到 3 页").onClick(() => this.config.scrollToIndex(2))
       }
 
       Stack() {

@@ -43,6 +43,7 @@ export struct ImagePreview {
           .scale({ x: this.state.scale, y: this.state.scale })
           .translate({ x: this.state.offsetX, y: this.state.offsetY })
         }
+        .backgroundColor(this.config?.backgroundColor)
         .clip(true)
         .gestureModifier(this.imagePreviewGesture)
         .width(FULL_PERCENT)
