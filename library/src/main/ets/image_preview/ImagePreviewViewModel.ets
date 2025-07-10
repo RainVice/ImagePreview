@@ -28,8 +28,7 @@ export class ImagePreviewViewModel {
       this.reset(true)
     }
     else {
-      this.onScale(state.scale, state.offsetX, state.offsetY, true)
-      state.scaleAnim = this.config.doubleClickDefaultScale;
+      this.onScale(this.config.doubleClickDefaultScale, state.offsetX, state.offsetY, true)
     }
   }
   public onPinchStart = (event: GestureEvent) => {
@@ -85,8 +84,7 @@ export class ImagePreviewViewModel {
     const state = this.state;
     const option = this.config;
     const maxScale = option.maxScale;
-    const minScale = option.minScale;
-    const tmpScale = Math.min(Math.max(state.lastScale * scale, minScale), maxScale);
+    const tmpScale = Math.min(state.lastScale * scale, maxScale);
     const tmpOffsetX = this.getLegalOffsetX((state.lastOffsetX + offX) +
       (0.5 - state.centerX) * state.imageWidth * (1 - scale) * state.lastScale)
     const tmpOffsetY = this.getLegalOffsetY((state.lastOffsetY + offY)
@@ -105,7 +103,6 @@ export class ImagePreviewViewModel {
         state.offsetX = tmpOffsetX
       }
     }
-
   }
 
   /**
@@ -163,12 +160,7 @@ export class ImagePreviewViewModel {
     const state = this.state;
     const option = this.config;
     const tmp = Math.min(Math.max(state.scale, option.minScale), option.maxScale);
-    if (needAnim) {
-      state.scaleAnim = tmp;
-    }
-    else {
-      state.scale = tmp
-    }
+    this.onScale(tmp / state.lastScale, state.offsetX, state.offsetY, needAnim)
   }
 
   /**

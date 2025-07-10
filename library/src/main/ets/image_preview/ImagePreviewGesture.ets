@@ -3,63 +3,50 @@
  */
 export class ImagePreviewGesture implements GestureModifier {
   private readonly option: ImagePreviewGestureOption
-  private readonly pinchGestureHandler: PinchGestureHandler
-  private readonly panGestureHandler: PanGestureHandler
-  private readonly tap2GestureHandler: TapGestureHandler
-  private readonly longPressGestureHandler: LongPressGestureHandler
-  private readonly tap1GestureHandler: TapGestureHandler
   private gestureEvent?: UIGestureEvent
+  private readonly gestureHandler: GestureGroupHandler
 
   constructor(option: ImagePreviewGestureOption) {
     this.option = option
-    this.pinchGestureHandler = new PinchGestureHandler()
-      .tag(ImagePreviewGestureTag.Pinch)
-      .onActionStart(this.option.onPinchStart)
-      .onActionUpdate(this.option.onPinchUpdate)
-      .onActionEnd(this.option.onPinchEnd)
-
-    this.panGestureHandler = new PanGestureHandler()
-      .tag(ImagePreviewGestureTag.Pan)
-      .onActionStart(this.option.onPanStart)
-      .onActionUpdate(this.option.onPanUpdate)
-      .onActionEnd(this.option.onPanEnd)
-
-    this.tap2GestureHandler = new TapGestureHandler({ count: 2 })
-      .tag(ImagePreviewGestureTag.DoubleClick)
-      .onAction(this.option.onDoubleClick)
-
-    this.longPressGestureHandler = new LongPressGestureHandler()
-      .tag(ImagePreviewGestureTag.LongPress)
-      .onAction(this.option.onLongPress)
-
-    this.tap1GestureHandler = new TapGestureHandler()
-      .tag(ImagePreviewGestureTag.SingleClick)
-      .onAction(this.option.onSingleClick)
+    this.gestureHandler = new GestureGroupHandler({
+      mode: GestureMode.Exclusive,
+      gestures: [
+      // 缩放
+        new PinchGestureHandler()
+          .tag(ImagePreviewGestureTag.Pinch)
+          .onActionStart(this.option.onPinchStart)
+          .onActionUpdate(this.option.onPinchUpdate)
+          .onActionEnd(this.option.onPinchEnd),
+        // 平移
+        new PanGestureHandler()
+          .tag(ImagePreviewGestureTag.Pan)
+          .onActionStart(this.option.onPanStart)
+          .onActionUpdate(this.option.onPanUpdate)
+          .onActionEnd(this.option.onPanEnd),
+        // 长按
+        new LongPressGestureHandler()
+          .tag(ImagePreviewGestureTag.LongPress)
+          .onAction(this.option.onLongPress),
+        // 双击
+        new TapGestureHandler({ count: 2 })
+          .tag(ImagePreviewGestureTag.DoubleClick)
+          .onAction(this.option.onDoubleClick),
+        // 单击
+        new TapGestureHandler()
+          .tag(ImagePreviewGestureTag.SingleClick)
+          .onAction(this.option.onSingleClick)
+      ]
+    })
   }
-
 
   applyGesture(event: UIGestureEvent): void {
     this.gestureEvent = event
     this.resetGesture()
   }
 
-  // 清除
-  clearGesture(): void {
-    this.gestureEvent?.clearGestures()
-  }
-
   // 重置
   resetGesture(): void {
-    // 缩放
-    this.gestureEvent?.addGesture(this.pinchGestureHandler)
-    // 拖拽
-    this.gestureEvent?.addGesture(this.panGestureHandler)
-    // 双击
-    this.gestureEvent?.addGesture(this.tap2GestureHandler)
-    // 单击
-    this.gestureEvent?.addGesture(this.tap1GestureHandler)
-    // 长按
-    this.gestureEvent?.addGesture(this.longPressGestureHandler)
+    this.gestureEvent?.addGesture(this.gestureHandler)
   }
 
 }

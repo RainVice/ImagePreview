@@ -188,6 +188,4 @@ export class ImagePreviewConfig {
   public scrollToIndex(index: number, smooth: boolean = true): void {
     this._listScroller?.scrollToIndex(index, smooth,)
   }
-
-
 }
