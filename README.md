@@ -70,7 +70,7 @@ ImagePreview({imageBuilder: CustomBuilder, config: ImagePreviewConfig})
 
 nextPage(animation: boolean = true)
 
-跳转到下一页。
+跳转到下一页，不推荐快速连续调用，有需求请使用 scrollToIndex。
 
 参数：
 
@@ -80,7 +80,7 @@ nextPage(animation: boolean = true)
 
 prevPage(animation: boolean = true)
 
-跳转到上一页。
+跳转到上一页，不推荐快速连续调用，有需求请使用 scrollToIndex。
 
 参数：
 
