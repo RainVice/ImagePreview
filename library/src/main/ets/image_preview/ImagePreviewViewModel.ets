@@ -21,7 +21,7 @@ export class ImagePreviewViewModel {
   public onDoubleClick = (event: GestureEvent) => {
     this.onGestureStart()
     const state = this.state;
-    const finger = event.fingerList[0];
+    const finger = event.fingerList[event.fingerList.length - 1];
     this.state.centerX = 1 - this.evaluateCenterX(finger.localX);
     this.state.centerY = 1 - this.evaluateCenterY(finger.localY);
     if (state.scale != 1) {
