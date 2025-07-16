@@ -2,6 +2,7 @@
  * 日期：2025/6/7
  */
 
+@ObservedV2
 export class ImagePreviewConfig {
   /**
    * 列表滚动器，私有
@@ -32,11 +33,11 @@ export class ImagePreviewConfig {
   /**
    * 指示器样式
    */
-  private _indicatorStyle?: DotIndicator | DigitIndicator | undefined;
+  @Trace private _indicatorStyle?: DotIndicator | DigitIndicator | undefined;
   /**
    * 指示器数量
    */
-  private _indicatorCount: number = 2;
+  @Trace private _indicatorCount: number = 2;
   /**
    * 初始位置
    */
@@ -48,11 +49,11 @@ export class ImagePreviewConfig {
   /**
    * 背景颜色
    */
-  private _backgroundColor?: Color | undefined = undefined;
+  @Trace private _backgroundColor?: Color | undefined = undefined;
   /**
    * 是否展示指示器
    */
-  private _showIndicator: boolean = true;
+  @Trace private _showIndicator: boolean = true;
   /**
    * List缓存数量
    */

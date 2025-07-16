@@ -8,16 +8,22 @@ import { ImagePreviewSwiperConfig } from './ImagePreviewSwiperConfig'
 @ComponentV2
 export struct ImagePreviewSwiper {
   private readonly listScroller: ListScroller = new ListScroller()
-  @BuilderParam imagesBuilder: CustomBuilder
+  @BuilderParam imagesBuilder: Function
+  @Param data: Object | undefined = undefined
   @Param config: ImagePreviewConfig = new ImagePreviewConfig()
   @Provider(IMAGE_PREVIEW_SWIPER_CONFIG) private readonly swiperConfig: ImagePreviewSwiperConfig =
     new ImagePreviewSwiperConfig(this.listScroller, this.config)
+
+  @Monitor("data")
+  private onDataChange() {
+    return
+  }
 
   build() {
     if (this.imagesBuilder) {
       Stack({ alignContent: Alignment.Bottom }) {
         List({ scroller: this.swiperConfig.listScroller, initialIndex: this.config.initialIndex }) {
-          this.imagesBuilder()
+          this.imagesBuilder(this.data)
         }
         .cachedCount(this.config.cachedCount)
         .backgroundColor(this.config.backgroundColor)
