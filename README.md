@@ -136,6 +136,10 @@ struct Index {
           this.imageList.push("https://tc.alcy.cc/i/2024/04/21/6624167024283.webp")
           this.config.setIndicatorCount(this.imageList.length)
         })
+        Button("删除一页").onClick(() => {
+          this.imageList.pop()
+          this.config.setIndicatorCount(this.imageList.length)
+        })
       }
 
       Stack() {
@@ -163,17 +167,20 @@ struct Index {
   @Builder
   imageChild(data: Index): void {
     // 内部使用参数
-    ForEach(data.imageList, (item: string, index) => {
+    Repeat(data.imageList).each(repeat => {
       // 可单独使用 ImagePreview 预览一张图片，ImagePreviewConfig 中有关滚动的配置失效，
       // 若 ImagePreview 作为 ImagePreviewSwiper 子组件，配置的 config 完全失效
       ImagePreview({
         config: new ImagePreviewConfig().setOnClick(() => {
           // 使用 ImagePreview 组件包裹需要预览的图片（不只是图片，所有组件理论上都可行），组件比例需要自行调节
           // 由于该组件作为 ImagePreviewSwiper 的子组件，config 失效，点击事件不会触发
-          data.getUIContext().getPromptAction().showToast({ message: index + "子组件点击了图片" })
+          data.getUIContext().getPromptAction().showToast({ message: repeat.index + "子组件点击了图片" })
         })
       }) {
-        Image(item).fitOriginalSize(true)
+        Stack() {
+          Image(repeat.item).fitOriginalSize(true)
+          Text(repeat.index.toString()).fontSize(100).fontWeight(FontWeight.Bold).fontColor(Color.Black)
+        }
       }
     })
   }
