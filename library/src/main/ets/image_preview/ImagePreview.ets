@@ -1,8 +1,7 @@
-import { FULL_PERCENT, IMAGE_PREVIEW_SWIPER_CONTROLLER } from '../common/CommonUtil'
+import { ANIMATE_TIME, FULL_PERCENT } from '../common/CommonUtil'
 import { ImagePreviewConfig } from '../common/ExportModel'
-import { ImagePreviewSwiperConfig } from '../image_preview_swiper/ImagePreviewSwiperConfig'
 import { ImagePreviewGesture } from './ImagePreviewGesture'
-import { ImagePreviewState } from './ImagePreviewState'
+import { ImagePreviewPosition, ImagePreviewState } from './ImagePreviewState'
 import { ImagePreviewViewModel } from './ImagePreviewViewModel'
 
 /**
@@ -10,13 +9,10 @@ import { ImagePreviewViewModel } from './ImagePreviewViewModel'
  */
 @ComponentV2
 export struct ImagePreview {
-  @Param config: ImagePreviewConfig | undefined = undefined
-  @Consumer(IMAGE_PREVIEW_SWIPER_CONTROLLER) private readonly swiperConfig: ImagePreviewSwiperConfig =
-    new ImagePreviewSwiperConfig(undefined, this.config)
+  @Param config: ImagePreviewConfig = new ImagePreviewConfig()
   @BuilderParam imageBuilder: CustomBuilder
   private readonly state: ImagePreviewState = new ImagePreviewState(this.getUIContext())
-  private readonly viewModel: ImagePreviewViewModel =
-    new ImagePreviewViewModel(this.getUIContext(), this.state, this.swiperConfig)
+  private readonly viewModel: ImagePreviewViewModel = new ImagePreviewViewModel(this.state, this.config)
   private readonly imagePreviewGesture: ImagePreviewGesture = new ImagePreviewGesture({
     onDoubleClick: this.viewModel.onDoubleClick,
     onPinchStart: this.viewModel.onPinchStart,
@@ -31,33 +27,30 @@ export struct ImagePreview {
 
   build() {
     if (this.imageBuilder) {
-      ListItem() {
+      Stack() {
         Stack() {
-          Stack() {
-            this.imageBuilder()
-          }
-          .onAreaChange((_, area) => {
-            this.state.imageWidth = area.width as number
-            this.state.imageHeight = area.height as number
-          })
-          .scale({ x: this.state.scale, y: this.state.scale })
-          .translate({ x: this.state.offsetX, y: this.state.offsetY })
+          this.imageBuilder()
         }
-        .backgroundColor(this.config?.backgroundColor)
-        .clip(true)
-        .gestureModifier(this.imagePreviewGesture)
-        .width(FULL_PERCENT)
-        .height(FULL_PERCENT)
-        .onVisibleAreaChange([0, 1], (isExpanding: boolean, ration: number) => {
-          if (!isExpanding && ration <= 0) {
-            this.viewModel.reset()
-          }
+        .scale({
+          x: this.state.scale,
+          y: this.state.scale,
+          centerX: 0,
+          centerY: 0
         })
+        .translate(this.state.offset)
+        .animation({ duration: ANIMATE_TIME, curve: Curve.Ease })
         .onAreaChange((_, area) => {
-          this.state.previewWidth = area.width as number
-          this.state.previewHeight = area.height as number
+          this.state.imageSize = new ImagePreviewPosition(area.width as number, area.height as number)
         })
       }
+      .backgroundColor(this.config?.backgroundColor)
+      .clip(true)
+      .gestureModifier(this.imagePreviewGesture)
+      .width(FULL_PERCENT)
+      .height(FULL_PERCENT)
+      .onAreaChange((_, area) => {
+        this.state.previewSize = new ImagePreviewPosition(area.width as number, area.height as number)
+      })
     }
   }
 }

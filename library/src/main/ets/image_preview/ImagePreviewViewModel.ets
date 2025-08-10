@@ -1,6 +1,6 @@
 import { ImagePreviewConfig } from '../common/ExportModel';
-import { ImagePreviewSwiperConfig } from '../image_preview_swiper/ImagePreviewSwiperConfig';
-import { ImagePreviewState } from './ImagePreviewState';
+import { ImagePreviewPosition, ImagePreviewState } from './ImagePreviewState';
+import { Position } from '@kit.ArkUI';
 
 /**
  * 日期：2025/6/7
@@ -8,193 +8,85 @@ import { ImagePreviewState } from './ImagePreviewState';
 export class ImagePreviewViewModel {
   private readonly state: ImagePreviewState
   private readonly config: ImagePreviewConfig
-  private readonly swiperConfig: ImagePreviewSwiperConfig
-  private readonly uiContext: UIContext
 
-  constructor(context: UIContext, state: ImagePreviewState, swiperConfig: ImagePreviewSwiperConfig) {
-    this.uiContext = context;
+  constructor(state: ImagePreviewState, config: ImagePreviewConfig) {
     this.state = state;
-    this.config = swiperConfig.config;
-    this.swiperConfig = swiperConfig;
+    this.config = config;
   }
 
   public onDoubleClick = (event: GestureEvent) => {
+    const finger = this.getFinger(event)
     this.onGestureStart()
-    const state = this.state;
-    const finger = event.fingerList[event.fingerList.length - 1];
-    this.state.centerX = 1 - this.evaluateCenterX(finger.localX);
-    this.state.centerY = 1 - this.evaluateCenterY(finger.localY);
-    if (state.scale != 1) {
-      this.reset(true)
+    if (this.state.scale === 1) {
+      this.onScale({ x: finger.localX, y: finger.localY }, this.config.doubleClickDefaultScale)
     }
     else {
-      this.onScale(this.config.doubleClickDefaultScale, state.offsetX, state.offsetY, true)
+      this.reset()
     }
   }
   public onPinchStart = (event: GestureEvent) => {
     this.onGestureStart()
-    this.state.centerX = 1 - this.evaluateCenterX(event.pinchCenterX);
-    this.state.centerY = 1 - this.evaluateCenterY(event.pinchCenterY);
   }
   public onPinchUpdate = (event: GestureEvent) => {
-    if (this.swiperConfig.isInScroll) {
-      return
-    }
-    this.onScale(event.scale, event.offsetX, event.offsetY);
+    const center = new ImagePreviewPosition(event.pinchCenterX, event.pinchCenterY)
+    this.onScale(center, this.state.lastScale * event.scale)
   }
   public onPinchEnd = (event: GestureEvent) => {
-    this.optimizeScale(true)
   }
   public onPanStart = (event: GestureEvent) => {
     this.onGestureStart()
   }
   public onPanUpdate = (event: GestureEvent) => {
-    const state = this.state;
-    if ((state.isOnLeftBoundary && event.offsetX > 0) || (state.isOnRightBoundary && event.offsetX < 0)
-      || this.swiperConfig.isInScroll) {
-      this.swiperConfig.listScroller?.scrollBy(state.scrollOffset - event.offsetX, 0)
-      state.scrollOffset = event.offsetX
-      return
-    }
-    this.onScale(event.scale, event.offsetX, event.offsetY);
   }
   public onPanEnd = (event: GestureEvent) => {
-    const state = this.state;
-    if ((state.isOnLeftBoundary && event.offsetX > 0) || (state.isOnRightBoundary && event.offsetX < 0)) {
-      this.swiperConfig.listScroller?.fling(event.velocityX)
-      return
-    }
-    state.offsetXAnim = this.getLegalOffsetX(state.offsetX + event.velocityX / state.scale);
-    state.offsetYAnim = this.getLegalOffsetY(state.offsetY + event.velocityY / state.scale);
   }
   public onLongPress = (event: GestureEvent) => {
-    this.config.onLongPress?.(this.swiperConfig.currentIndex, event)
   }
   public onClick = (event: GestureEvent) => {
-    this.config.onClick?.(this.swiperConfig.currentIndex, event)
   }
 
-  /**
-   * 计算当前图片的X轴偏移量、Y轴偏移量以及当前图片的缩放比例值
-   * @param scale
-   * @param offX
-   * @param offY
-   */
-  private onScale(scale: number, offX: number, offY: number, needAnim = false) {
-    const state = this.state;
-    const option = this.config;
-    const maxScale = option.maxScale;
-    const tmpScale = Math.min(state.lastScale * scale, maxScale);
-    const tmpOffsetX = this.getLegalOffsetX((state.lastOffsetX + offX) +
-      (0.5 - state.centerX) * state.imageWidth * (1 - scale) * state.lastScale)
-    const tmpOffsetY = this.getLegalOffsetY((state.lastOffsetY + offY)
-      + (0.5 - state.centerY) * state.imageHeight * (1 - scale) * state.lastScale)
-    if (needAnim) {
-      state.scaleAnim = tmpScale
-      if (state.scale <= maxScale) {
-        state.offsetYAnim = tmpOffsetY
-        state.offsetXAnim = tmpOffsetX
-      }
-    }
-    else {
-      state.scale = tmpScale
-      if (state.scale <= maxScale) {
-        state.offsetY = tmpOffsetY
-        state.offsetX = tmpOffsetX
-      }
-    }
+  private getFinger(event: GestureEvent) {
+    return event.fingerList[event.fingerList.length - 1]
   }
 
   /**
    * 手势开始事件
    */
-  private onGestureStart() {
+  public onGestureStart() {
     const state = this.state;
-    state.animUtil.stop()
     state.lastScale = state.scale;
-    state.lastOffsetX = state.offsetX;
-    state.lastOffsetY = state.offsetY;
-    state.scrollOffset = 0
+    state.lastOffset = state.offset;
+    state.lastCenter = state.center
+    this.state.lastDistance = this.state.edgeDistance
   }
 
-  /**
-   * 计算当前缩放中心相对于图片的百分比位置
-   */
-  private evaluateCenterX(fingerX: number): number {
-    const state = this.state;
-    let imgDisplayWidth = state.imageWidth * state.scale;
-    let imgX = (state.previewWidth - imgDisplayWidth) / 2 + state.lastOffsetX;
-    return Math.max((fingerX - imgX) / imgDisplayWidth, 0);
-  }
 
-  /**
-   * 计算当前缩放中心相对于图片的百分比位置
-   */
-  private evaluateCenterY(fingerY: number): number {
+  public onScale(pos: Position, scale: number) {
     const state = this.state;
-    let imgDisplayHeight = state.imageHeight * state.scale;
-    let imgY = (state.previewHeight - imgDisplayHeight) / 2 + state.lastOffsetY;
-    return Math.max((fingerY - imgY) / imgDisplayHeight, 0);
-  }
-
-  /**
-   * 获取合法位移X
-   */
-  private getLegalOffsetX(offsetX: number): number {
-    const state = this.state;
-    return Math.max(Math.min(offsetX, state.maxOffsetX), state.minOffsetX);
-  }
-
-  /**
-   * 获取合法位移Y
-   */
-  private getLegalOffsetY(offsetY: number): number {
-    const state = this.state;
-    return Math.max(Math.min(offsetY, state.maxOffsetY), state.minOffsetY);
-  }
-
-  /**
-   * 优化缩放
-   */
-  private optimizeScale(needAnim: boolean = false): void {
-    const state = this.state;
-    const option = this.config;
-    const tmp = Math.min(Math.max(state.scale, option.minScale), option.maxScale);
-    this.onScale(tmp / state.lastScale, state.offsetX, state.offsetY, needAnim)
+    const distance = state.lastDistance;
+    const center = new ImagePreviewPosition(pos.x - distance.left, pos.y - distance.top).divide(state.lastScale)
+    const offset = state.lastOffset.subtract(center.multiply(scale - state.lastScale))
+    state.center = center
+    state.offset = offset
+    state.scale = scale
   }
 
   /**
    * 重置
    */
-  public reset(needAnim: boolean = false): void {
-    const state = this.state;
-    if (needAnim) {
-      state.scaleAnim = 1;
+  public reset(): void {
+    this.state.scale = 1;
+    this.state.center = new ImagePreviewPosition();
+    this.state.offset = new ImagePreviewPosition();
+    this.state.lastScale = 1;
+    this.state.lastOffset = new ImagePreviewPosition();
+    this.state.lastCenter = new ImagePreviewPosition();
+    this.state.lastDistance = {
+      left: 0,
+      top: 0,
+      right: 0,
+      bottom: 0
     }
-    else {
-      state.scale = 1;
-    }
-    state.lastScale = 1;
-    state.centerX = 0.5;
-    state.centerY = 0.5;
-    this.offsetReset(needAnim)
-  }
-
-  /**
-   * 偏移重置
-   */
-  private offsetReset(needAnim: boolean = false): void {
-    const state = this.state;
-    if (needAnim) {
-      state.offsetXAnim = 0;
-      state.offsetYAnim = 0;
-    }
-    else {
-      state.offsetX = 0;
-      state.offsetY = 0;
-    }
-    state.lastOffsetX = 0;
-    state.lastOffsetY = 0;
   }
 }
 

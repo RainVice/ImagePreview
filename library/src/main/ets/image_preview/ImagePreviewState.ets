@@ -1,4 +1,5 @@
 import { ImageAnimUtil } from '../common/CommonUtil'
+import { Offset, Position } from '@kit.ArkUI'
 
 /**
  * 日期：2025/6/7
@@ -6,95 +7,100 @@ import { ImageAnimUtil } from '../common/CommonUtil'
 @ObservedV2
 export class ImagePreviewState {
   public readonly animUtil: ImageAnimUtil
-  @Trace public centerX: number = 0 // 缩放中心X
-  @Trace public centerY: number = 0 // 缩放中心Y
-  @Trace public offsetX: number = 0 // 偏移X
-  @Trace public offsetY: number = 0 // 偏移Y
   @Trace public scale: number = 1 // 缩放比例
-  @Trace public imageWidth: number = 0 // 图片宽度
-  @Trace public imageHeight: number = 0 // 图片高度
-  @Trace public previewWidth: number = 0 // 预览宽度
-  @Trace public previewHeight: number = 0 // 预览高度
+  @Trace public center: ImagePreviewPosition = new ImagePreviewPosition()
+  @Trace public offset: ImagePreviewPosition = new ImagePreviewPosition()
+  @Trace public imageSize: ImagePreviewPosition = new ImagePreviewPosition() // 图片尺寸
+  @Trace public previewSize: ImagePreviewPosition = new ImagePreviewPosition() // 预览尺寸
   public lastScale: number = 1 // 上一次缩放比例
-  public lastOffsetX: number = 0 // 上一次偏移X
-  public lastOffsetY: number = 0 // 上一次偏移Y
-  public scrollOffset: number = 0 // 滚动偏移
+  public lastOffset: ImagePreviewPosition = new ImagePreviewPosition() // 上一次偏移X
+  public lastCenter: ImagePreviewPosition = new ImagePreviewPosition()
+  public lastDistance: EdgeDistance = {
+    top: 0,
+    bottom: 0,
+    left: 0,
+    right: 0
+  }
 
   constructor(uiContext: UIContext) {
     this.animUtil = new ImageAnimUtil(uiContext)
   }
 
-
-  /**
-   * 缩放动画
-   */
-  public set scaleAnim(scale: number) {
-    this.animUtil.playScale(this.scale, scale, (progress: number) => {
-      this.scale = progress
-      this.lastScale = progress
-    })
-  }
-
-  /**
-   * 偏移动画
-   */
-  public set offsetXAnim(offsetX: number) {
-    this.animUtil.playOffsetX(this.offsetX, offsetX, (progress: number) => {
-      this.offsetX = progress
-      this.lastOffsetX = progress
-    })
-  }
-
-  /**
-   * 偏移动画
-   */
-  public set offsetYAnim(offsetY: number) {
-    this.animUtil.playOffsetY(this.offsetY, offsetY, (progress: number) => {
-      this.offsetY = progress
-      this.lastOffsetY = progress
-    })
-  }
-
-
-  /**
-   * 在左边界
-   */
-  public get isOnLeftBoundary(): boolean {
-    return this.offsetX >= this.maxOffsetX
-  }
-
-  /**
-   * 在右边界
-   */
-  public get isOnRightBoundary(): boolean {
-    return this.offsetX <= this.minOffsetX
-  }
-
-  // 左边界，最大 X 位移值
   @Computed
-  public get maxOffsetX(): number {
-    return Math.abs(Math.min((1 - this.scale) * this.previewWidth / 2, 0))
+  get realCenter(): ImagePreviewPosition {
+    return this.center.add(this.previewSize.subtract(this.imageSize).divide(2))
   }
 
-  // 右边界，最大 Y 位移值
+
   @Computed
-  public get minOffsetX(): number {
-    return -Math.abs(Math.max(this.previewWidth * (this.scale - 1) / 2, 0));
+  get realImageSize(): ImagePreviewPosition {
+    return this.imageSize.multiply(this.scale)
   }
 
-  // 顶部边界，最大 Y 位移值
   @Computed
-  public get maxOffsetY(): number {
-    return Math.abs(Math.min((this.previewHeight -
-      this.scale * this.imageHeight * this.previewWidth / this.imageWidth) / 2, 0));
+  get realOffset(): ImagePreviewPosition {
+    return this.offset.multiply(this.scale)
   }
 
-  // 底部边界，最大 Y 位移值
   @Computed
-  public get minOffsetY(): number {
-    return -Math.abs(Math.max((this.scale * this.imageHeight * this.previewWidth / this.imageWidth -
-    this.previewHeight) / 2, 0));
-  }
+  get edgeDistance(): EdgeDistance {
+    const previewSize = this.previewSize
+    const imageSize = this.imageSize
+    const realImageSize = this.realImageSize
+    const halfHeight = (previewSize.y - imageSize.y) / 2
+    const halfWidth = (previewSize.x - imageSize.x) / 2
+    const offset = this.offset
 
+    const top = halfHeight + offset.y
+    const bottom = previewSize.y - (top + realImageSize.y)
+    const left = halfWidth + offset.x
+    const right = previewSize.x - (left + realImageSize.x)
+    return {
+      top: top,
+      bottom: bottom,
+      left: left,
+      right: right
+    }
+  }
 }
+
+
+export class ImagePreviewPosition implements Position {
+  x: number
+  y: number
+
+  constructor(x: number = 0, y: number = 0) {
+    this.x = x
+    this.y = y
+  }
+
+  add(offset: Offset): ImagePreviewPosition {
+    return new ImagePreviewPosition(this.x + offset.x, this.y + offset.y)
+  }
+
+  subtract(offset: Offset): ImagePreviewPosition {
+    return new ImagePreviewPosition(this.x - offset.x, this.y - offset.y)
+  }
+
+  multiply(factor: number): ImagePreviewPosition {
+    return new ImagePreviewPosition(this.x * factor, this.y * factor)
+  }
+
+
+  divide(factor: number): ImagePreviewPosition {
+    return new ImagePreviewPosition(this.x / factor, this.y / factor)
+  }
+}
+
+
+// 边缘距离
+
+interface EdgeDistance {
+  top: number
+  bottom: number
+  left: number
+  right: number
+}
+
+
 

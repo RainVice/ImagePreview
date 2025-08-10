@@ -41,12 +41,7 @@ export class ImagePreviewGesture implements GestureModifier {
 
   applyGesture(event: UIGestureEvent): void {
     this.gestureEvent = event
-    this.resetGesture()
-  }
-
-  // 重置
-  resetGesture(): void {
-    this.gestureEvent?.addGesture(this.gestureHandler)
+    event.addGesture(this.gestureHandler)
   }
 
 }

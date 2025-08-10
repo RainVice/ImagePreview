@@ -1,4 +1,4 @@
-import { ImagePreview, ImagePreviewConfig, ImagePreviewSwiper } from '@rv/image-preview';
+import { ImagePreview, ImagePreviewConfig } from '@rv/image-preview';
 
 @Entry
 @ComponentV2
@@ -48,37 +48,23 @@ struct Index {
          *        由于自定义 builder 的 this 指向问题，在内部使用 this.xxx 获取数据获取不到
          * imagesBuilder: 自定义 Builder，用于构建图片预览
          */
-        ImagePreviewSwiper({
-          config: this.config,
-          data: this, // 这里直接传递组件上下文过去，方便在自定义 Builder 中使用直接获取数据
-          imagesBuilder: this.imageChild
-        })
+        // 可单独使用 ImagePreview 预览一张图片，ImagePreviewConfig 中有关滚动的配置失效，
+        // 若 ImagePreview 作为 ImagePreviewSwiper 子组件，配置的 config 完全失效
+        ImagePreview({
+          config: new ImagePreviewConfig().setOnClick(() => {
+            // 使用 ImagePreview 组件包裹需要预览的图片（不只是图片，所有组件理论上都可行），组件比例需要自行调节
+            // 由于该组件作为 ImagePreviewSwiper 的子组件，config 失效，点击事件不会触发
+
+          })
+        }) {
+          Stack() {
+            Image("https://tc.alcy.cc/i/2024/04/21/6624167024283.webp").fitOriginalSize(true)
+          }
+        }
       }.layoutWeight(1)
     }
     .backgroundColor(Color.Pink)
     .height('100%')
     .width('100%')
-  }
-
-  // 自定义 builder 需要添加一个参数，与预览器的 data 一致，这里使用本组件“Index”作为数据传输
-  @Builder
-  imageChild(data: Index): void {
-    // 内部使用参数
-    Repeat(data.imageList).each(repeat => {
-      // 可单独使用 ImagePreview 预览一张图片，ImagePreviewConfig 中有关滚动的配置失效，
-      // 若 ImagePreview 作为 ImagePreviewSwiper 子组件，配置的 config 完全失效
-      ImagePreview({
-        config: new ImagePreviewConfig().setOnClick(() => {
-          // 使用 ImagePreview 组件包裹需要预览的图片（不只是图片，所有组件理论上都可行），组件比例需要自行调节
-          // 由于该组件作为 ImagePreviewSwiper 的子组件，config 失效，点击事件不会触发
-          data.getUIContext().getPromptAction().showToast({ message: repeat.index + "子组件点击了图片" })
-        })
-      }) {
-        Stack() {
-          Image(repeat.item).fitOriginalSize(true)
-          Text(repeat.index.toString()).fontSize(100).fontWeight(FontWeight.Bold).fontColor(Color.Black)
-        }
-      }
-    })
   }
 }
