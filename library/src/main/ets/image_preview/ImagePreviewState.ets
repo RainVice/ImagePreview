@@ -34,10 +34,12 @@ export class ImagePreviewState {
     const halfHeight = (previewSize.height - imageSize.height) / 2
     const halfWidth = (previewSize.width - imageSize.width) / 2
 
-    const top = halfHeight + offset.y
-    const bottom = previewSize.height - (top + realImageSize.height)
-    const left = halfWidth + offset.x
-    const right = previewSize.width - (left + realImageSize.width)
+    // 精度丢失，接近 0 时则认为时 0
+    const truncateToZero = (value: number) => Math.abs(value) < 0.0000000001 ? 0 : value;
+    const top = truncateToZero(halfHeight + offset.y)
+    const bottom = truncateToZero(previewSize.height - (top + realImageSize.height))
+    const left = truncateToZero(halfWidth + offset.x)
+    const right = truncateToZero(previewSize.width - (left + realImageSize.width))
     return {
       top: top,
       bottom: bottom,
@@ -47,10 +49,10 @@ export class ImagePreviewState {
   }
 }
 
-
+@ObservedV2
 export class ImagePreviewPosition implements Position {
-  x: number
-  y: number
+  @Trace x: number
+  @Trace y: number
 
   constructor(x: number = 0, y: number = 0) {
     this.x = x

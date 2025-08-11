@@ -29,20 +29,10 @@ struct Index {
       }
 
       Stack() {
-        // 传入自定义 Builder，因尾随闭包形式与该页面共享上下文，
-        // 导致内部无法使用 @Provider，所以暂不支持尾随闭包形式，
-        /**
-         * config: 预览配置
-         * data： 预览需要的数据，类型 Object，
-         *        由于自定义 builder 的 this 指向问题，在内部使用 this.xxx 获取数据获取不到
-         * imagesBuilder: 自定义 Builder，用于构建图片预览
-         */
-        // 可单独使用 ImagePreview 预览一张图片，ImagePreviewConfig 中有关滚动的配置失效，
-        // 若 ImagePreview 作为 ImagePreviewSwiper 子组件，配置的 config 完全失效
         Swiper(this.controller) {
           Repeat(this.imageList).each(repeat => {
             ImagePreview() {
-              Image(repeat.item)
+              Image(repeat.item).width("100%")
             }
           })
         }

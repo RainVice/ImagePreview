@@ -93,17 +93,19 @@ export class ImagePreviewViewModel {
     if (gestureInfo.tag === ImagePreviewGestureTag.Pan) {
       const event = baseEvent as PanGestureEvent
       const edge = this.state.getEdgeDistance()
-      if (edge.top >= 0 && event.offsetY > 0) {
+      const isHorizontal = Math.abs(event.offsetX) > Math.abs(event.offsetY)
+      const isVertical = !isHorizontal;
+      if (edge.top >= 0 && event.offsetY > 0 && isVertical) {
         return GestureJudgeResult.REJECT
       }
-      if (edge.bottom >= 0 && event.offsetY < 0) {
+      if (edge.bottom >= 0 && event.offsetY < 0 && isVertical) {
         return GestureJudgeResult.REJECT
       }
-      if (edge.left >= 0 && event.offsetX > 0) {
+      if (edge.left >= 0 && event.offsetX > 0 && isHorizontal) {
         return GestureJudgeResult.REJECT
       }
       // 防止向右拖动时露出空白区域
-      if (edge.right >= 0 && event.offsetX < 0) {
+      if (edge.right >= 0 && event.offsetX < 0 && isHorizontal) {
         return GestureJudgeResult.REJECT
       }
     }
