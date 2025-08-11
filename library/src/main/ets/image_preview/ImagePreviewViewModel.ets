@@ -1,6 +1,7 @@
 import { ImagePreviewConfig } from '../common/ExportModel';
 import { ImagePreviewPosition, ImagePreviewState } from './ImagePreviewState';
 import { Position } from '@kit.ArkUI';
+import { ImagePreviewGestureTag } from '../common/CommonUtil';
 
 /**
  * 日期：2025/6/7
@@ -60,7 +61,6 @@ export class ImagePreviewViewModel {
     else {
       dOffset.y = 0
     }
-
     // 图片宽度大于预览宽度才允许水平拖动
     if (realImageSize.width > previewSize.width) {
       // 防止向左拖动时露出空白区域
@@ -75,14 +75,39 @@ export class ImagePreviewViewModel {
     else {
       dOffset.x = 0
     }
-
     state.offset = state.lastOffset.add(dOffset)
   }
   public onPanEnd = (event: GestureEvent) => {
+    const offset = new ImagePreviewPosition(event.velocityX, event.velocityY).multiply(0.2)
+    this.state.offset = this.state.offset.add(offset)
+    this.optimize()
   }
   public onLongPress = (event: GestureEvent) => {
   }
   public onClick = (event: GestureEvent) => {
+  }
+  public onGestureJudgeBegin = (gestureInfo: GestureInfo, baseEvent: BaseGestureEvent) => {
+    if (gestureInfo.isSystemGesture) {
+      return GestureJudgeResult.CONTINUE
+    }
+    if (gestureInfo.tag === ImagePreviewGestureTag.Pan) {
+      const event = baseEvent as PanGestureEvent
+      const edge = this.state.getEdgeDistance()
+      if (edge.top >= 0 && event.offsetY > 0) {
+        return GestureJudgeResult.REJECT
+      }
+      if (edge.bottom >= 0 && event.offsetY < 0) {
+        return GestureJudgeResult.REJECT
+      }
+      if (edge.left >= 0 && event.offsetX > 0) {
+        return GestureJudgeResult.REJECT
+      }
+      // 防止向右拖动时露出空白区域
+      if (edge.right >= 0 && event.offsetX < 0) {
+        return GestureJudgeResult.REJECT
+      }
+    }
+    return GestureJudgeResult.CONTINUE
   }
 
   private getFinger(event: GestureEvent) {

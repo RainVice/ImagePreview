@@ -1,6 +1,5 @@
-import { ANIMATE_TIME, FULL_PERCENT } from '../common/CommonUtil'
+import { ANIMATE_TIME, FULL_PERCENT, ImagePreviewGestureTag } from '../common/CommonUtil'
 import { ImagePreviewConfig } from '../common/ExportModel'
-import { ImagePreviewGesture } from './ImagePreviewGesture'
 import { ImagePreviewPosition, ImagePreviewState } from './ImagePreviewState'
 import { ImagePreviewViewModel } from './ImagePreviewViewModel'
 
@@ -11,19 +10,8 @@ import { ImagePreviewViewModel } from './ImagePreviewViewModel'
 export struct ImagePreview {
   @Param config: ImagePreviewConfig = new ImagePreviewConfig()
   @BuilderParam imageBuilder: CustomBuilder
-  private readonly state: ImagePreviewState = new ImagePreviewState(this.getUIContext())
+  private readonly state: ImagePreviewState = new ImagePreviewState()
   private readonly viewModel: ImagePreviewViewModel = new ImagePreviewViewModel(this.state, this.config)
-  private readonly imagePreviewGesture: ImagePreviewGesture = new ImagePreviewGesture({
-    onDoubleClick: this.viewModel.onDoubleClick,
-    onPinchStart: this.viewModel.onPinchStart,
-    onPinchUpdate: this.viewModel.onPinchUpdate,
-    onPinchEnd: this.viewModel.onPinchEnd,
-    onPanStart: this.viewModel.onPanStart,
-    onPanUpdate: this.viewModel.onPanUpdate,
-    onPanEnd: this.viewModel.onPanEnd,
-    onLongPress: this.viewModel.onLongPress,
-    onSingleClick: this.viewModel.onClick
-  })
 
   build() {
     if (this.imageBuilder) {
@@ -38,19 +26,42 @@ export struct ImagePreview {
           centerY: 0
         })
         .translate(this.state.offset)
-        .animation({ duration: ANIMATE_TIME, curve: Curve.Ease })
+        .animation({ duration: ANIMATE_TIME, curve: Curve.LinearOutSlowIn })
         .onAreaChange((_, area) => {
           this.state.imageSize = new ImagePreviewPosition(area.width as number, area.height as number)
         })
       }
       .backgroundColor(this.config?.backgroundColor)
       .clip(true)
-      .gestureModifier(this.imagePreviewGesture)
       .width(FULL_PERCENT)
       .height(FULL_PERCENT)
       .onAreaChange((_, area) => {
         this.state.previewSize = new ImagePreviewPosition(area.width as number, area.height as number)
       })
+      .priorityGesture(
+        GestureGroup(GestureMode.Exclusive,
+          PinchGesture()
+            .tag(ImagePreviewGestureTag.Pinch)
+            .onActionStart(this.viewModel.onPinchStart)
+            .onActionUpdate(this.viewModel.onPinchUpdate)
+            .onActionEnd(this.viewModel.onPinchEnd),
+          PanGesture()
+            .tag(ImagePreviewGestureTag.Pan)
+            .onActionStart(this.viewModel.onPanStart)
+            .onActionUpdate(this.viewModel.onPanUpdate)
+            .onActionEnd(this.viewModel.onPanEnd),
+          LongPressGesture()
+            .tag(ImagePreviewGestureTag.LongPress)
+            .onAction(this.viewModel.onLongPress),
+          TapGesture({ count: 2 })
+            .tag(ImagePreviewGestureTag.DoubleClick)
+            .onAction(this.viewModel.onDoubleClick),
+          TapGesture()
+            .tag(ImagePreviewGestureTag.SingleClick)
+            .onAction(this.viewModel.onClick)
+        )
+      )
+      .onGestureJudgeBegin(this.viewModel.onGestureJudgeBegin)
     }
   }
 }

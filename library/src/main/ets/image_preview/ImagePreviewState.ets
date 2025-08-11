@@ -1,4 +1,3 @@
-import { ImageAnimUtil } from '../common/CommonUtil'
 import { Offset, Position } from '@kit.ArkUI'
 
 /**
@@ -6,7 +5,6 @@ import { Offset, Position } from '@kit.ArkUI'
  */
 @ObservedV2
 export class ImagePreviewState {
-  public readonly animUtil: ImageAnimUtil
   @Trace public scale: number = 1 // 缩放比例
   @Trace public offset: ImagePreviewPosition = new ImagePreviewPosition()
   @Trace public imageSize: ImagePreviewPosition = new ImagePreviewPosition() // 图片尺寸
@@ -19,10 +17,6 @@ export class ImagePreviewState {
     bottom: 0,
     left: 0,
     right: 0
-  }
-
-  constructor(uiContext: UIContext) {
-    this.animUtil = new ImageAnimUtil(uiContext)
   }
 
   getRealImageSize(scale: number = this.scale): ImagePreviewPosition {
