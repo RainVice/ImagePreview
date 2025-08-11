@@ -58,10 +58,14 @@ struct Index {
           })
         }) {
           Stack() {
-            Image("https://tc.alcy.cc/i/2024/04/21/6624167024283.webp").fitOriginalSize(true)
+            Image("https://api.xsot.cn/bing?jump=true")
+              .height("1080px")
+              .width('1920px')
           }
         }
-      }.layoutWeight(1)
+      }
+      .layoutWeight(1)
+      .width("100%")
     }
     .backgroundColor(Color.Pink)
     .height('100%')

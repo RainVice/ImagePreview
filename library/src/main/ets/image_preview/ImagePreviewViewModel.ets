@@ -19,6 +19,7 @@ export class ImagePreviewViewModel {
     this.onGestureStart()
     if (this.state.scale === 1) {
       this.onScale({ x: finger.localX, y: finger.localY }, this.config.doubleClickDefaultScale)
+      this.optimize()
     }
     else {
       this.reset()
@@ -32,11 +33,50 @@ export class ImagePreviewViewModel {
     this.onScale(center, this.state.lastScale * event.scale)
   }
   public onPinchEnd = (event: GestureEvent) => {
+    this.optimize()
   }
   public onPanStart = (event: GestureEvent) => {
     this.onGestureStart()
   }
   public onPanUpdate = (event: GestureEvent) => {
+    const state = this.state;
+    const previewSize = state.previewSize;
+    const realImageSize = state.getRealImageSize(state.scale)
+    const dOffset = new ImagePreviewPosition(event.offsetX, event.offsetY)
+    // 计算拖动后的边界
+    const edge = state.getEdgeDistance(undefined, state.lastOffset.add(dOffset))
+
+    // 图片高度大于预览高度才允许垂直拖动
+    if (realImageSize.height > previewSize.height) {
+      // 防止向上拖动时露出空白区域
+      if (edge.top > 0 && event.offsetY > 0) {
+        dOffset.y -= edge.top
+      }
+      // 防止向下拖动时露出空白区域
+      if (edge.bottom > 0 && event.offsetY < 0) {
+        dOffset.y += edge.bottom
+      }
+    }
+    else {
+      dOffset.y = 0
+    }
+
+    // 图片宽度大于预览宽度才允许水平拖动
+    if (realImageSize.width > previewSize.width) {
+      // 防止向左拖动时露出空白区域
+      if (edge.left > 0 && event.offsetX > 0) {
+        dOffset.x -= edge.left
+      }
+      // 防止向右拖动时露出空白区域
+      if (edge.right > 0 && event.offsetX < 0) {
+        dOffset.x += edge.right
+      }
+    }
+    else {
+      dOffset.x = 0
+    }
+
+    state.offset = state.lastOffset.add(dOffset)
   }
   public onPanEnd = (event: GestureEvent) => {
   }
@@ -52,23 +92,84 @@ export class ImagePreviewViewModel {
   /**
    * 手势开始事件
    */
-  public onGestureStart() {
+  private onGestureStart() {
     const state = this.state;
     state.lastScale = state.scale;
     state.lastOffset = state.offset;
-    state.lastCenter = state.center
-    this.state.lastDistance = this.state.edgeDistance
+    this.state.lastDistance = this.state.getEdgeDistance()
   }
 
-
-  public onScale(pos: Position, scale: number) {
+  /**
+   * 缩放
+   * @param pos 手指在预览器上的坐标
+   * @param scale 需要缩放的位置
+   */
+  private onScale(pos: Position, scale: number) {
     const state = this.state;
     const distance = state.lastDistance;
     const center = new ImagePreviewPosition(pos.x - distance.left, pos.y - distance.top).divide(state.lastScale)
     const offset = state.lastOffset.subtract(center.multiply(scale - state.lastScale))
-    state.center = center
     state.offset = offset
     state.scale = scale
+    state.touchPosition = new ImagePreviewPosition(pos.x, pos.y)
+  }
+
+  /**
+   * 优化位移缩放
+   */
+  private optimize(): void {
+    const state = this.state;
+    // 优化缩放
+    const scale = Math.min(Math.max(state.scale, this.config.minScale), this.config.maxScale);
+    if (state.scale !== scale) {
+      // 缩放倍数有变化时才更新状态
+      this.onScale(state.touchPosition, scale)
+    }
+    const edge = state.getEdgeDistance(scale);
+    // 高度差
+    const heightDifference = state.previewSize.height - state.getRealImageSize(scale).height;
+    if (heightDifference > 0) {
+      /**
+       * 图片高度小于预览器高度，将图片居中：
+       * 只需通过计算让图片的上下边界相同即可
+       */
+      const offsetY = heightDifference / 2 - edge.top;
+      state.offset.y = state.offset.y + offsetY;
+    }
+    else {
+      /**
+       * 图片高度大于预览器高度，判断图片与预览器之间是否有空白
+       * 如果有空白，则通过计算让图片的左右边界相同
+       */
+      if (edge.top > 0) {
+        state.offset.y = state.offset.y - edge.top;
+      }
+      else if (edge.bottom > 0) {
+        state.offset.y = state.offset.y + edge.bottom;
+      }
+    }
+    // 宽度差
+    const widthDifference = state.previewSize.width - state.getRealImageSize(scale).width;
+    if (widthDifference > 0) {
+      /**
+       * 图片宽度小于预览器宽度，将图片居中：
+       * 只需计算让图片的左右边界相同即可
+       */
+      const offsetX = widthDifference / 2 - edge.left;
+      state.offset.x = state.offset.x + offsetX;
+    }
+    else {
+      /**
+       * 图片宽度大于预览器宽度，判断图片与预览器之间是否有空白
+       * 如果有空白，则通过计算让图片的左右边界相同
+       */
+      if (edge.left > 0) {
+        state.offset.x = state.offset.x - edge.left;
+      }
+      else if (edge.right > 0) {
+        state.offset.x = state.offset.x + edge.right;
+      }
+    }
   }
 
   /**
@@ -76,11 +177,9 @@ export class ImagePreviewViewModel {
    */
   public reset(): void {
     this.state.scale = 1;
-    this.state.center = new ImagePreviewPosition();
     this.state.offset = new ImagePreviewPosition();
     this.state.lastScale = 1;
     this.state.lastOffset = new ImagePreviewPosition();
-    this.state.lastCenter = new ImagePreviewPosition();
     this.state.lastDistance = {
       left: 0,
       top: 0,
