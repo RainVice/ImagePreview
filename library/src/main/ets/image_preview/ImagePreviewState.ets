@@ -1,6 +1,10 @@
 import { Offset, Position, Size } from '@kit.ArkUI'
 import { ImagePreviewConfig } from '../common/ExportModel'
 
+export const FULL_PERCENT = "100%"
+
+export const ANIMATE_TIME = 300
+
 /**
  * 日期：2025/6/7
  */
@@ -119,7 +123,6 @@ export class ImagePreviewSize implements Size {
   }
 }
 
-
 // 边缘距离
 interface EdgeDistance {
   top: number
@@ -128,5 +131,11 @@ interface EdgeDistance {
   right: number
 }
 
-
+export enum ImagePreviewGestureTag {
+  DoubleClick = "DoubleClick",
+  SingleClick = "SingleClick",
+  LongPress = "LongPress",
+  Pan = "Pan",
+  Pinch = "Pinch",
+}
 

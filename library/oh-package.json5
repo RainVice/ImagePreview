@@ -10,10 +10,10 @@
   ],
   "author": "rainvice",
   "name": "@rv/image-preview",
-  "description": "可以像使用 Swiper 一样方便的预览图片等不同组件，支持缩放和平移，提供一些自定义属性和事件监听。",
+  "description": "可以使用 Swiper 一样，无需复杂配置，即写即用。 方便的预览图片等不同组件，支持缩放和平移，提供一些自定义属性和事件监听。\n",
   "main": "Index.ets",
   "homepage": "https://gitee.com/MUYS/",
   "repository": "https://gitee.com/MUYS/ImagePreview/",
-  "version": "2.0.1",
+  "version": "2.1.0-beta",
   "dependencies": {}
 }

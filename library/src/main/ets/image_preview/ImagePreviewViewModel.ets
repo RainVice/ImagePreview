@@ -1,6 +1,5 @@
-import { ImagePreviewPosition, ImagePreviewState } from './ImagePreviewState';
+import { ImagePreviewGestureTag, ImagePreviewPosition, ImagePreviewState } from './ImagePreviewState';
 import { Position } from '@kit.ArkUI';
-import { ImagePreviewGestureTag } from '../common/CommonUtil';
 
 /**
  * 日期：2025/6/7
@@ -121,12 +120,14 @@ export class ImagePreviewViewModel {
         }
       }
     }
+    // 单击手势，没有设置点击事件时拦截
     else if (gestureInfo.tag === ImagePreviewGestureTag.SingleClick) {
       if (state.config?.onClick) {
         return GestureJudgeResult.CONTINUE
       }
       return GestureJudgeResult.REJECT
     }
+    // 长按手势，没有设置长按事件时拦截
     else if (gestureInfo.tag === ImagePreviewGestureTag.LongPress) {
       if (state.config?.onLongPress) {
         return GestureJudgeResult.CONTINUE

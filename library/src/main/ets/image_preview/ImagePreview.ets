@@ -1,6 +1,11 @@
-import { ANIMATE_TIME, FULL_PERCENT, ImagePreviewGestureTag } from '../common/CommonUtil'
 import { ImagePreviewConfig } from '../common/ExportModel'
-import { ImagePreviewSize, ImagePreviewState } from './ImagePreviewState'
+import {
+  ANIMATE_TIME,
+  FULL_PERCENT,
+  ImagePreviewGestureTag,
+  ImagePreviewSize,
+  ImagePreviewState
+} from './ImagePreviewState'
 import { ImagePreviewViewModel } from './ImagePreviewViewModel'
 
 /**
