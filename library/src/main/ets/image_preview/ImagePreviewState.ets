@@ -1,14 +1,19 @@
-import { Offset, Position } from '@kit.ArkUI'
+import { Offset, Position, Size } from '@kit.ArkUI'
+import { ImagePreviewConfig } from '../common/ExportModel'
 
 /**
  * 日期：2025/6/7
  */
 @ObservedV2
 export class ImagePreviewState {
+  public static readonly ACCURACY: number = 0.000001
+  private static readonly MIN_SCALE: number = 1
+  private static readonly MAX_SCALE: number = 5
+  public readonly config?: ImagePreviewConfig
   @Trace public scale: number = 1 // 缩放比例
   @Trace public offset: ImagePreviewPosition = new ImagePreviewPosition()
-  @Trace public imageSize: ImagePreviewPosition = new ImagePreviewPosition() // 图片尺寸
-  @Trace public previewSize: ImagePreviewPosition = new ImagePreviewPosition() // 预览尺寸
+  @Trace public imageSize: ImagePreviewSize = new ImagePreviewSize() // 图片尺寸
+  @Trace public previewSize: ImagePreviewSize = new ImagePreviewSize() // 预览尺寸
   public touchPosition: ImagePreviewPosition = new ImagePreviewPosition()
   public lastScale: number = 1 // 上一次缩放比例
   public lastOffset: ImagePreviewPosition = new ImagePreviewPosition() // 上一次偏移X
@@ -19,7 +24,11 @@ export class ImagePreviewState {
     right: 0
   }
 
-  getRealImageSize(scale: number = this.scale): ImagePreviewPosition {
+  constructor(config: ImagePreviewConfig | undefined) {
+    this.config = config
+  }
+
+  getRealImageSize(scale: number = this.scale): ImagePreviewSize {
     return this.imageSize.multiply(scale)
   }
 
@@ -35,7 +44,7 @@ export class ImagePreviewState {
     const halfWidth = (previewSize.width - imageSize.width) / 2
 
     // 精度丢失，接近 0 时则认为时 0
-    const truncateToZero = (value: number) => Math.abs(value) < 0.0000000001 ? 0 : value;
+    const truncateToZero = (value: number) => Math.abs(value) < ImagePreviewState.ACCURACY ? 0 : value;
     const top = truncateToZero(halfHeight + offset.y)
     const bottom = truncateToZero(previewSize.height - (top + realImageSize.height))
     const left = truncateToZero(halfWidth + offset.x)
@@ -47,32 +56,32 @@ export class ImagePreviewState {
       right: right
     }
   }
+
+
+  get minScale(): number {
+    return this.config?.minScale ?? ImagePreviewState.MIN_SCALE
+  }
+
+  get maxScale(): number {
+    return this.config?.maxScale ?? ImagePreviewState.MAX_SCALE
+  }
+
+  get doubleClickDefaultScale(): number {
+    return this.config?.doubleClickDefaultScale ?? this.maxScale
+  }
+
+  get autoReset(): boolean {
+    return this.config?.autoReset ?? true
+  }
 }
 
-@ObservedV2
 export class ImagePreviewPosition implements Position {
-  @Trace x: number
-  @Trace y: number
+  readonly x: number
+  readonly y: number
 
   constructor(x: number = 0, y: number = 0) {
     this.x = x
     this.y = y
-  }
-
-  get width(): number {
-    return this.x
-  }
-
-  get height(): number {
-    return this.y
-  }
-
-  set width(value: number) {
-    this.x = value
-  }
-
-  set height(value: number) {
-    this.y = value
   }
 
   add(offset: Offset): ImagePreviewPosition {
@@ -88,13 +97,30 @@ export class ImagePreviewPosition implements Position {
   }
 
   divide(factor: number): ImagePreviewPosition {
+    // 避免除数为 0
+    if (factor === 0) {
+      factor = ImagePreviewState.ACCURACY
+    }
     return new ImagePreviewPosition(this.x / factor, this.y / factor)
+  }
+}
+
+export class ImagePreviewSize implements Size {
+  readonly width: number
+  readonly height: number
+
+  constructor(width: number = 0, height: number = 0) {
+    this.width = width
+    this.height = height
+  }
+
+  multiply(factor: number): ImagePreviewSize {
+    return new ImagePreviewSize(this.width * factor, this.height * factor)
   }
 }
 
 
 // 边缘距离
-
 interface EdgeDistance {
   top: number
   bottom: number

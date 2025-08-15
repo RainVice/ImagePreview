@@ -1,4 +1,3 @@
-import { ImagePreviewConfig } from '../common/ExportModel';
 import { ImagePreviewPosition, ImagePreviewState } from './ImagePreviewState';
 import { Position } from '@kit.ArkUI';
 import { ImagePreviewGestureTag } from '../common/CommonUtil';
@@ -8,42 +7,45 @@ import { ImagePreviewGestureTag } from '../common/CommonUtil';
  */
 export class ImagePreviewViewModel {
   private readonly state: ImagePreviewState
-  private readonly config: ImagePreviewConfig
 
-  constructor(state: ImagePreviewState, config: ImagePreviewConfig) {
+  constructor(state: ImagePreviewState) {
     this.state = state;
-    this.config = config;
   }
 
-  public onDoubleClick = (event: GestureEvent) => {
+  public onDoubleClick(event: GestureEvent) {
     const finger = this.getFinger(event)
     this.onGestureStart()
     if (this.state.scale === 1) {
-      this.onScale({ x: finger.localX, y: finger.localY }, this.config.doubleClickDefaultScale)
+      this.onScale({ x: finger.localX, y: finger.localY }, this.state.doubleClickDefaultScale)
       this.optimize()
     }
     else {
       this.reset()
     }
   }
-  public onPinchStart = (event: GestureEvent) => {
+
+  public onPinchStart() {
     this.onGestureStart()
   }
-  public onPinchUpdate = (event: GestureEvent) => {
+
+  public onPinchUpdate(event: GestureEvent) {
     const center = new ImagePreviewPosition(event.pinchCenterX, event.pinchCenterY)
     this.onScale(center, this.state.lastScale * event.scale)
   }
-  public onPinchEnd = (event: GestureEvent) => {
+
+  public onPinchEnd() {
     this.optimize()
   }
-  public onPanStart = (event: GestureEvent) => {
+
+  public onPanStart() {
     this.onGestureStart()
   }
-  public onPanUpdate = (event: GestureEvent) => {
+
+  public onPanUpdate(event: GestureEvent) {
     const state = this.state;
     const previewSize = state.previewSize;
     const realImageSize = state.getRealImageSize(state.scale)
-    const dOffset = new ImagePreviewPosition(event.offsetX, event.offsetY)
+    const dOffset: Position = { x: event.offsetX, y: event.offsetY }
     // 计算拖动后的边界
     const edge = state.getEdgeDistance(undefined, state.lastOffset.add(dOffset))
 
@@ -77,37 +79,59 @@ export class ImagePreviewViewModel {
     }
     state.offset = state.lastOffset.add(dOffset)
   }
-  public onPanEnd = (event: GestureEvent) => {
-    const offset = new ImagePreviewPosition(event.velocityX, event.velocityY).multiply(0.2)
+
+  public onPanEnd(event: GestureEvent) {
+    const offset = new ImagePreviewPosition(event.velocityX, event.velocityY).divide(this.state.scale)
     this.state.offset = this.state.offset.add(offset)
     this.optimize()
   }
-  public onLongPress = (event: GestureEvent) => {
+
+  public onLongPress(event: GestureEvent) {
+    this.state.config?.onLongPress?.(event)
   }
-  public onClick = (event: GestureEvent) => {
+
+  public onClick(event: GestureEvent) {
+    this.state.config?.onClick?.(event)
   }
-  public onGestureJudgeBegin = (gestureInfo: GestureInfo, baseEvent: BaseGestureEvent) => {
+
+  public onGestureJudgeBegin(gestureInfo: GestureInfo, baseEvent: BaseGestureEvent) {
     if (gestureInfo.isSystemGesture) {
       return GestureJudgeResult.CONTINUE
     }
+    const state = this.state;
     if (gestureInfo.tag === ImagePreviewGestureTag.Pan) {
       const event = baseEvent as PanGestureEvent
-      const edge = this.state.getEdgeDistance()
-      const isHorizontal = Math.abs(event.offsetX) > Math.abs(event.offsetY)
-      const isVertical = !isHorizontal;
-      if (edge.top >= 0 && event.offsetY > 0 && isVertical) {
-        return GestureJudgeResult.REJECT
+      const edge = state.getEdgeDistance()
+      const isHorizontal = Math.abs(event.velocityX) > Math.abs(event.velocityY)
+      if (isHorizontal) {
+        if (edge.left >= 0 && event.offsetX > 0) {
+          return GestureJudgeResult.REJECT
+        }
+        // 防止向右拖动时露出空白区域
+        if (edge.right >= 0 && event.offsetX < 0) {
+          return GestureJudgeResult.REJECT
+        }
       }
-      if (edge.bottom >= 0 && event.offsetY < 0 && isVertical) {
-        return GestureJudgeResult.REJECT
+      else {
+        if (edge.top >= 0 && event.offsetY > 0) {
+          return GestureJudgeResult.REJECT
+        }
+        if (edge.bottom >= 0 && event.offsetY < 0) {
+          return GestureJudgeResult.REJECT
+        }
       }
-      if (edge.left >= 0 && event.offsetX > 0 && isHorizontal) {
-        return GestureJudgeResult.REJECT
+    }
+    else if (gestureInfo.tag === ImagePreviewGestureTag.SingleClick) {
+      if (state.config?.onClick) {
+        return GestureJudgeResult.CONTINUE
       }
-      // 防止向右拖动时露出空白区域
-      if (edge.right >= 0 && event.offsetX < 0 && isHorizontal) {
-        return GestureJudgeResult.REJECT
+      return GestureJudgeResult.REJECT
+    }
+    else if (gestureInfo.tag === ImagePreviewGestureTag.LongPress) {
+      if (state.config?.onLongPress) {
+        return GestureJudgeResult.CONTINUE
       }
+      return GestureJudgeResult.REJECT
     }
     return GestureJudgeResult.CONTINUE
   }
@@ -147,12 +171,14 @@ export class ImagePreviewViewModel {
   private optimize(): void {
     const state = this.state;
     // 优化缩放
-    const scale = Math.min(Math.max(state.scale, this.config.minScale), this.config.maxScale);
+    const scale = Math.min(Math.max(state.scale, state.minScale), state.maxScale);
     if (state.scale !== scale) {
       // 缩放倍数有变化时才更新状态
       this.onScale(state.touchPosition, scale)
     }
     const edge = state.getEdgeDistance(scale);
+    // 通过运算拷贝一份
+    let currentOffset = state.offset.multiply(1)
     // 高度差
     const heightDifference = state.previewSize.height - state.getRealImageSize(scale).height;
     if (heightDifference > 0) {
@@ -161,7 +187,7 @@ export class ImagePreviewViewModel {
        * 只需通过计算让图片的上下边界相同即可
        */
       const offsetY = heightDifference / 2 - edge.top;
-      state.offset.y = state.offset.y + offsetY;
+      currentOffset = currentOffset.add(new ImagePreviewPosition(0, offsetY))
     }
     else {
       /**
@@ -169,10 +195,10 @@ export class ImagePreviewViewModel {
        * 如果有空白，则通过计算让图片的左右边界相同
        */
       if (edge.top > 0) {
-        state.offset.y = state.offset.y - edge.top;
+        currentOffset = currentOffset.subtract(new ImagePreviewPosition(0, edge.top))
       }
       else if (edge.bottom > 0) {
-        state.offset.y = state.offset.y + edge.bottom;
+        currentOffset = currentOffset.add(new ImagePreviewPosition(0, edge.bottom))
       }
     }
     // 宽度差
@@ -183,7 +209,7 @@ export class ImagePreviewViewModel {
        * 只需计算让图片的左右边界相同即可
        */
       const offsetX = widthDifference / 2 - edge.left;
-      state.offset.x = state.offset.x + offsetX;
+      currentOffset = currentOffset.add(new ImagePreviewPosition(offsetX, 0))
     }
     else {
       /**
@@ -191,12 +217,13 @@ export class ImagePreviewViewModel {
        * 如果有空白，则通过计算让图片的左右边界相同
        */
       if (edge.left > 0) {
-        state.offset.x = state.offset.x - edge.left;
+        currentOffset = currentOffset.subtract(new ImagePreviewPosition(edge.left, 0))
       }
       else if (edge.right > 0) {
-        state.offset.x = state.offset.x + edge.right;
+        currentOffset = currentOffset.add(new ImagePreviewPosition(edge.right, 0))
       }
     }
+    state.offset = currentOffset
   }
 
   /**

@@ -1,6 +1,6 @@
 import { ANIMATE_TIME, FULL_PERCENT, ImagePreviewGestureTag } from '../common/CommonUtil'
 import { ImagePreviewConfig } from '../common/ExportModel'
-import { ImagePreviewPosition, ImagePreviewState } from './ImagePreviewState'
+import { ImagePreviewSize, ImagePreviewState } from './ImagePreviewState'
 import { ImagePreviewViewModel } from './ImagePreviewViewModel'
 
 /**
@@ -8,10 +8,10 @@ import { ImagePreviewViewModel } from './ImagePreviewViewModel'
  */
 @ComponentV2
 export struct ImagePreview {
-  @Param config: ImagePreviewConfig = new ImagePreviewConfig()
+  @Param config?: ImagePreviewConfig = undefined
   @BuilderParam imageBuilder: CustomBuilder
-  private readonly state: ImagePreviewState = new ImagePreviewState()
-  private readonly viewModel: ImagePreviewViewModel = new ImagePreviewViewModel(this.state, this.config)
+  private readonly state: ImagePreviewState = new ImagePreviewState(this.config)
+  private readonly viewModel: ImagePreviewViewModel = new ImagePreviewViewModel(this.state)
 
   build() {
     if (this.imageBuilder) {
@@ -26,42 +26,46 @@ export struct ImagePreview {
           centerY: 0
         })
         .translate(this.state.offset)
-        .animation({ duration: ANIMATE_TIME, curve: Curve.LinearOutSlowIn })
-        .onAreaChange((_, area) => {
-          this.state.imageSize = new ImagePreviewPosition(area.width as number, area.height as number)
+        .animation({ duration: ANIMATE_TIME, curve: Curve.EaseOut })
+        .onSizeChange((_, area) => {
+          this.state.imageSize = new ImagePreviewSize(area.width as number, area.height as number)
         })
       }
-      .backgroundColor(this.config?.backgroundColor)
       .clip(true)
-      .width(FULL_PERCENT)
-      .height(FULL_PERCENT)
-      .onAreaChange((_, area) => {
-        this.state.previewSize = new ImagePreviewPosition(area.width as number, area.height as number)
+      .width(this.config?.width ?? FULL_PERCENT)
+      .height(this.config?.height ?? FULL_PERCENT)
+      .onSizeChange((_, area) => {
+        this.state.previewSize = new ImagePreviewSize(area.width as number, area.height as number)
       })
       .priorityGesture(
         GestureGroup(GestureMode.Exclusive,
           PinchGesture()
             .tag(ImagePreviewGestureTag.Pinch)
-            .onActionStart(this.viewModel.onPinchStart)
-            .onActionUpdate(this.viewModel.onPinchUpdate)
-            .onActionEnd(this.viewModel.onPinchEnd),
+            .onActionStart(() => this.viewModel.onPinchStart())
+            .onActionUpdate((event) => this.viewModel.onPinchUpdate(event))
+            .onActionEnd(() => this.viewModel.onPinchEnd()),
           PanGesture()
             .tag(ImagePreviewGestureTag.Pan)
-            .onActionStart(this.viewModel.onPanStart)
-            .onActionUpdate(this.viewModel.onPanUpdate)
-            .onActionEnd(this.viewModel.onPanEnd),
+            .onActionStart(() => this.viewModel.onPanStart())
+            .onActionUpdate((event) => this.viewModel.onPanUpdate(event))
+            .onActionEnd((event) => this.viewModel.onPanEnd(event)),
           LongPressGesture()
             .tag(ImagePreviewGestureTag.LongPress)
-            .onAction(this.viewModel.onLongPress),
+            .onAction((event) => this.viewModel.onLongPress(event)),
           TapGesture({ count: 2 })
             .tag(ImagePreviewGestureTag.DoubleClick)
-            .onAction(this.viewModel.onDoubleClick),
+            .onAction((event) => this.viewModel.onDoubleClick(event)),
           TapGesture()
             .tag(ImagePreviewGestureTag.SingleClick)
-            .onAction(this.viewModel.onClick)
+            .onAction((event) => this.viewModel.onClick(event))
         )
       )
-      .onGestureJudgeBegin(this.viewModel.onGestureJudgeBegin)
+      .onGestureJudgeBegin((gestureInfo, event) => this.viewModel.onGestureJudgeBegin(gestureInfo, event))
+      .onVisibleAreaChange([0, 1], (isExpanding, ratio) => {
+        if (this.state.autoReset && !isExpanding && ratio === 0) {
+          this.viewModel.reset()
+        }
+      })
     }
   }
 }
