@@ -34,4 +34,19 @@ export interface ImagePreviewConfig {
    * 自动重置，默认 true
    */
   autoReset?: boolean
+  /**
+   * 滚动轴方向，推荐设置指定方向，优化预览体验，默认 PreviewDirection.Both
+   * - Both：自由滚动方向，预览时不可操出边界，以应对不同不同方向的滚动
+   * - Vertical：垂直滚动，预览时允许水平手势操出边界
+   * - Horizontal：水平滚动，预览时允许垂直手势操出边界
+   * - None：不滚动，单独使用且不在滚动场景设置
+   */
+  direction?: PreviewDirection
+}
+
+export enum PreviewDirection {
+  None = 0b0000,
+  Vertical = 0b0001,
+  Horizontal = 0b0010,
+  Both = Vertical | Horizontal,
 }

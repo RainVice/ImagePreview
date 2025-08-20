@@ -44,16 +44,28 @@ ImagePreview({ imageBuilder: CustomBuilder, config: ImagePreviewConfig })
 
 ### 属性
 
-| 参数                      | 说明                          | 类型                            | 默认值    |
-|-------------------------|-----------------------------|-------------------------------|--------|
-| doubleClickDefaultScale | 双击缩放图片的默认比例                 | number                        | 5      |
-| maxScale                | 最大缩放比例                      | number                        | 5      |
-| minScale                | 最小缩放比例                      | number                        | 1      |
-| onLongPress             | 长按图片的回调，若设置了该属性，子组件将不支持长按事件 | (event: GestureEvent) => void | -      |
-| onClick                 | 点击图片的回调，若设置了该属性，子组件将不支持单击事件 | (event: GestureEvent) => void | -      |
-| width                   | 预览器宽                        | Length \| LayoutPolicy        | "100%" |
-| height                  | 预览器高                        | Length \| LayoutPolicy        | "100%" |
-| autoReset               | 隐藏时是否自动重置缩放比例               | boolean                       | true   |
+| 参数                      | 说明                            | 类型                            | 默认值                   |
+|-------------------------|-------------------------------|-------------------------------|-----------------------|
+| doubleClickDefaultScale | 双击缩放图片的默认比例                   | number                        | 5                     |
+| maxScale                | 最大缩放比例                        | number                        | 5                     |
+| minScale                | 最小缩放比例                        | number                        | 1                     |
+| onLongPress             | 长按图片的回调，若设置了该属性，子组件将不支持长按事件   | (event: GestureEvent) => void | -                     |
+| onClick                 | 点击图片的回调，若设置了该属性，子组件将不支持单击事件   | (event: GestureEvent) => void | -                     |
+| width                   | 预览器宽                          | Length \| LayoutPolicy        | "100%"                |
+| height                  | 预览器高                          | Length \| LayoutPolicy        | "100%"                |
+| autoReset               | 隐藏时是否自动重置缩放比例                 | boolean                       | true                  |
+| direction               | （推荐设置该值）滚动轴方向，推荐设置指定方向，优化预览体验 | PreviewDirection              | PreviewDirection.Both |
+
+## PreviewDirection 说明
+
+> 推荐设置该值
+
+| 字段名        | 说明                                     |
+|------------|----------------------------------------|
+| Both       | （默认值，不建议）自由滚动方向，预览时不可操出边界，以应对不同不同方向的滚动 |
+| Vertical   | 垂直滚动，预览时允许水平手势操出边界                     |
+| Horizontal | 水平滚动，预览时允许垂直手势操出边界                     |
+| None       | 不滚动，单独使用且不在滚动场景设置                      |
 
 ## 快速使用
 

@@ -1,4 +1,4 @@
-import { ImagePreview } from '@rv/image-preview';
+import { ImagePreview, PreviewDirection } from '@rv/image-preview';
 
 @Entry
 @ComponentV2
@@ -38,7 +38,8 @@ struct Index {
               config: {
                 // 如果设置了 onLongPress 或 onClick 属性，内部组件将不支持单击与长按手势的设置
                 onLongPress: () => this.getUIContext().getPromptAction().showToast({ message: "长按了预览器" }),
-                onClick: () => this.getUIContext().getPromptAction().showToast({ message: "点击了预览器" })
+                onClick: () => this.getUIContext().getPromptAction().showToast({ message: "点击了预览器" }),
+                direction: PreviewDirection.Horizontal
               }
             }) {
               Image(repeat.item).width("100%")

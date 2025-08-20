@@ -1,5 +1,6 @@
 import { ImagePreviewGestureTag, ImagePreviewPosition, ImagePreviewState } from './ImagePreviewState';
 import { Position } from '@kit.ArkUI';
+import { PreviewDirection } from '../common/ExportModel';
 
 /**
  * 日期：2025/6/7
@@ -42,39 +43,40 @@ export class ImagePreviewViewModel {
 
   public onPanUpdate(event: GestureEvent) {
     const state = this.state;
-    const previewSize = state.previewSize;
-    const realImageSize = state.getRealImageSize(state.scale)
     const dOffset: Position = { x: event.offsetX, y: event.offsetY }
-    // 计算拖动后的边界
-    const edge = state.getEdgeDistance(undefined, state.lastOffset.add(dOffset))
-
-    // 图片高度大于预览高度才允许垂直拖动
-    if (realImageSize.height > previewSize.height) {
-      // 防止向上拖动时露出空白区域
-      if (edge.top > 0 && event.offsetY > 0) {
-        dOffset.y -= edge.top
+    if (state.direction === PreviewDirection.Both) {
+      const previewSize = state.previewSize;
+      const realImageSize = state.getRealImageSize(state.scale)
+      // 计算拖动后的边界
+      const edge = state.getEdgeDistance(undefined, state.lastOffset.add(dOffset))
+      // 图片高度大于预览高度才允许垂直拖动
+      if (realImageSize.height > previewSize.height) {
+        // 防止向上拖动时露出空白区域
+        if (edge.top > 0 && event.offsetY > 0) {
+          dOffset.y -= edge.top
+        }
+        // 防止向下拖动时露出空白区域
+        if (edge.bottom > 0 && event.offsetY < 0) {
+          dOffset.y += edge.bottom
+        }
       }
-      // 防止向下拖动时露出空白区域
-      if (edge.bottom > 0 && event.offsetY < 0) {
-        dOffset.y += edge.bottom
+      else {
+        dOffset.y = 0
       }
-    }
-    else {
-      dOffset.y = 0
-    }
-    // 图片宽度大于预览宽度才允许水平拖动
-    if (realImageSize.width > previewSize.width) {
-      // 防止向左拖动时露出空白区域
-      if (edge.left > 0 && event.offsetX > 0) {
-        dOffset.x -= edge.left
+      // 图片宽度大于预览宽度才允许水平拖动
+      if (realImageSize.width > previewSize.width) {
+        // 防止向左拖动时露出空白区域
+        if (edge.left > 0 && event.offsetX > 0) {
+          dOffset.x -= edge.left
+        }
+        // 防止向右拖动时露出空白区域
+        if (edge.right > 0 && event.offsetX < 0) {
+          dOffset.x += edge.right
+        }
       }
-      // 防止向右拖动时露出空白区域
-      if (edge.right > 0 && event.offsetX < 0) {
-        dOffset.x += edge.right
+      else {
+        dOffset.x = 0
       }
-    }
-    else {
-      dOffset.x = 0
     }
     state.offset = state.lastOffset.add(dOffset)
   }
@@ -102,7 +104,7 @@ export class ImagePreviewViewModel {
       const event = baseEvent as PanGestureEvent
       const edge = state.getEdgeDistance()
       const isHorizontal = Math.abs(event.velocityX) > Math.abs(event.velocityY)
-      if (isHorizontal) {
+      if (isHorizontal && (state.direction & PreviewDirection.Horizontal)) {
         if (edge.left >= 0 && event.offsetX > 0) {
           return GestureJudgeResult.REJECT
         }
@@ -111,7 +113,7 @@ export class ImagePreviewViewModel {
           return GestureJudgeResult.REJECT
         }
       }
-      else {
+      if (!isHorizontal && (state.direction & PreviewDirection.Vertical)) {
         if (edge.top >= 0 && event.offsetY > 0) {
           return GestureJudgeResult.REJECT
         }

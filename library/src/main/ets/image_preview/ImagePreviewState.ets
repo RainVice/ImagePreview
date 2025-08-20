@@ -1,5 +1,5 @@
-import { Offset, Position, Size } from '@kit.ArkUI'
-import { ImagePreviewConfig } from '../common/ExportModel'
+import { Position, Size } from '@kit.ArkUI'
+import { ImagePreviewConfig, PreviewDirection } from '../common/ExportModel'
 
 export const FULL_PERCENT = "100%"
 
@@ -77,6 +77,10 @@ export class ImagePreviewState {
   get autoReset(): boolean {
     return this.config?.autoReset ?? true
   }
+
+  get direction(): PreviewDirection {
+    return this.config?.direction ?? PreviewDirection.Both
+  }
 }
 
 export class ImagePreviewPosition implements Position {
@@ -88,11 +92,11 @@ export class ImagePreviewPosition implements Position {
     this.y = y
   }
 
-  add(offset: Offset): ImagePreviewPosition {
+  add(offset: Position): ImagePreviewPosition {
     return new ImagePreviewPosition(this.x + offset.x, this.y + offset.y)
   }
 
-  subtract(offset: Offset): ImagePreviewPosition {
+  subtract(offset: Position): ImagePreviewPosition {
     return new ImagePreviewPosition(this.x - offset.x, this.y - offset.y)
   }
 
