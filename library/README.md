@@ -70,7 +70,7 @@ ImagePreview({ imageBuilder: CustomBuilder, config: ImagePreviewConfig })
 ## 快速使用
 
 ``` typescript
-import { ImagePreview } from '@rv/image-preview';
+import { ImagePreview, PreviewDirection } from '@rv/image-preview';
 
 @Entry
 @ComponentV2
@@ -103,6 +103,13 @@ struct Index {
       Stack() {
         // 无需复杂配置，即写即用，可用于 Swiper 子组件，也可单独使用，内置长按属性
         Swiper(this.controller) {
+
+          // 允许与其他组件混合预览
+          Video({
+            // http://api.4qb.cn/api/suiji-sp?msg=风景&type=json
+            src: "https://too.st/f4w"
+          })
+
           Repeat(this.imageList).each(repeat => {
             // 直接使用 ImagePreview 组件，需要开发者自行处理子组件大小，让组件经可能的显示在容器内，
             // 推荐使用类似 Image 组件的 ImageFit.Contain 效果，在 Api20 以后将会支持任意大小子组件
@@ -110,7 +117,8 @@ struct Index {
               config: {
                 // 如果设置了 onLongPress 或 onClick 属性，内部组件将不支持单击与长按手势的设置
                 onLongPress: () => this.getUIContext().getPromptAction().showToast({ message: "长按了预览器" }),
-                onClick: () => this.getUIContext().getPromptAction().showToast({ message: "点击了预览器" })
+                onClick: () => this.getUIContext().getPromptAction().showToast({ message: "点击了预览器" }),
+                direction: PreviewDirection.Horizontal
               }
             }) {
               Image(repeat.item).width("100%")

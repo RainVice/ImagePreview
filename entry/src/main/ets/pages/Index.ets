@@ -31,6 +31,13 @@ struct Index {
       Stack() {
         // 无需复杂配置，即写即用，可用于 Swiper 子组件，也可单独使用，内置长按属性
         Swiper(this.controller) {
+
+          // 允许与其他组件混合预览
+          Video({
+            // http://api.4qb.cn/api/suiji-sp?msg=风景&type=json
+            src: "https://too.st/f4w"
+          })
+
           Repeat(this.imageList).each(repeat => {
             // 直接使用 ImagePreview 组件，需要开发者自行处理子组件大小，让组件经可能的显示在容器内，
             // 推荐使用类似 Image 组件的 ImageFit.Contain 效果，在 Api20 以后将会支持任意大小子组件
